@@ -17,24 +17,16 @@ registerView('web-api-components', {
     generator: generateDiagram
 });
 
-// Build clickable nodes from registered subsystems
-// Only implemented subsystems are clickable
-function buildClickableNodes() {
-    const subsystems = getSubsystems();
-    const nodeMap = {};
-
-    subsystems.forEach(sub => {
-        if (sub.implemented) {
-            nodeMap[sub.id] = sub.id;
-        }
-    });
-
-    // Also add the shopping alias since diagram uses 'shopping' as node id
-    if (nodeMap['shopping-checkout']) {
-        nodeMap['shopping'] = 'shopping-checkout';
-    }
-
-    return nodeMap;
-}
-
-registerClickableNodes('web-api-components', buildClickableNodes());
+// Map diagram node IDs (camelCase) to view IDs (hyphenated)
+// Mermaid doesn't handle hyphens in node IDs, so we use short names
+registerClickableNodes('web-api-components', {
+    'userMgmt': 'user-management',
+    'shopping': 'shopping-checkout',
+    'orders': 'orders-fulfillment',
+    'productCreate': 'product-creation',
+    'imageProc': 'image-processing',
+    'searchDisc': 'search',
+    'asyncJobs': 'async-jobs',
+    'broadcast': 'broadcasting',
+    'emailNotif': 'email'
+});

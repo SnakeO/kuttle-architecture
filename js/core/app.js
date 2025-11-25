@@ -126,23 +126,38 @@ async function renderView() {
         // Add click handlers for navigation
         const nodeMap = getClickableNodes(state.currentView);
         Object.entries(nodeMap).forEach(([nodeId, targetView]) => {
+            // Try multiple selector patterns for Mermaid compatibility
             const selectors = [
-                `[id*="flowchart-${nodeId}-"]`,
-                `[id="${nodeId}"]`,
-                `g[id*="${nodeId}"]`
+                `[id*="flowchart-${nodeId}-"]`,      // Standard: flowchart-nodeId-123
+                `[id^="flowchart-${nodeId}"]`,       // Starts with: flowchart-nodeId
+                `.node[id*="${nodeId}"]`,            // Node class with ID containing nodeId
+                `g.node[id*="${nodeId}"]`,           // g.node containing nodeId
+                `[id="${nodeId}"]`,                  // Exact match
+                `g[id*="${nodeId}"]`                 // Any g containing nodeId
             ];
 
+            let nodeEl = null;
             for (const selector of selectors) {
-                const nodeEl = container.querySelector(selector);
+                nodeEl = container.querySelector(selector);
                 if (nodeEl) {
-                    nodeEl.style.cursor = 'pointer';
-                    nodeEl.classList.add('clickable-node');
-                    nodeEl.addEventListener('click', (e) => {
-                        e.stopPropagation();
-                        window.navigateTo(targetView);
-                    });
+                    console.log(`Found node ${nodeId} with selector: ${selector}, element id: ${nodeEl.id}`);
                     break;
                 }
+            }
+
+            if (nodeEl) {
+                nodeEl.style.cursor = 'pointer';
+                nodeEl.classList.add('clickable-node');
+                nodeEl.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    window.navigateTo(targetView);
+                });
+            } else {
+                console.warn(`Could not find SVG element for node: ${nodeId}`);
+                // Debug: log all g elements to help identify the pattern
+                console.log('Available g elements:',
+                    [...container.querySelectorAll('g[id]')].map(el => el.id).filter(id => id.includes('flowchart'))
+                );
             }
         });
     } catch (e) {

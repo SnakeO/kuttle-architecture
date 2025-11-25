@@ -1,96 +1,145 @@
 // ============================================================
 // Frontend UI Subsystem - Data
+// Page-centric structure with drill-down support
 // ============================================================
 
 export const data = {
     nodes: [
-        // Pages (Routes)
-        { id: 'home-page', name: 'Home Page', type: 'frontend', description: 'Landing page with product showcase', technology: 'Nuxt Page', filePath: 'pages/index.vue' },
-        { id: 'builder-page', name: 'Product Builder', type: 'frontend', description: 'AI product creation interface', technology: 'Nuxt Page', filePath: 'pages/view/[type]/build.vue' },
-        { id: 'cart-page', name: 'Cart & Checkout', type: 'frontend', description: 'Shopping cart and payment flow', technology: 'Nuxt Page', filePath: 'pages/cart.vue' },
-        { id: 'orders-page', name: 'Orders', type: 'frontend', description: 'Order history and tracking', technology: 'Nuxt Page', filePath: 'pages/orders/index.vue' },
-        { id: 'profile-page', name: 'Profile', type: 'frontend', description: 'User profile management', technology: 'Nuxt Page', filePath: 'pages/profile/index.vue' },
+        // Product Discovery Pages
+        { id: 'home-page', name: 'Home Page', type: 'page', description: 'Landing page with product showcase and featured items', technology: 'Nuxt Page', filePath: 'pages/index.vue' },
+        { id: 'leggings-listing', name: 'Leggings Listing', type: 'page', description: 'Browse and search leggings products with filters', technology: 'Nuxt Page', filePath: 'pages/view/leggings/index.vue' },
+        { id: 'boxers-listing', name: 'Boxers Listing', type: 'page', description: 'Browse and search boxers products', technology: 'Nuxt Page', filePath: 'pages/view/boxers/index.vue' },
+        { id: 'product-detail', name: 'Product Detail', type: 'page', description: 'Individual product view with gallery and add to cart', technology: 'Nuxt Dynamic Page', filePath: 'pages/view/leggings/[slug].vue' },
 
-        // Pinia Stores
-        { id: 'use-auth', name: 'useAuth', type: 'service', description: 'Authentication modal state', technology: 'Pinia Store', filePath: 'src/store/useAuth.js' },
-        { id: 'use-user', name: 'useUser', type: 'service', description: 'Current user data & session', technology: 'Pinia Store', filePath: 'src/store/useUser.js' },
-        { id: 'use-cart', name: 'useCart', type: 'service', description: 'Shopping cart & checkout state', technology: 'Pinia Store', filePath: 'src/store/useCart.js' },
-        { id: 'use-builder', name: 'useBuilder', type: 'service', description: 'Product builder state', technology: 'Pinia Store', filePath: 'src/store/useBuilder.js' },
-        { id: 'use-order', name: 'useOrder', type: 'service', description: 'Order information state', technology: 'Pinia Store', filePath: 'src/store/useOrder.js' },
-        { id: 'use-product-search', name: 'useProductSearch', type: 'service', description: 'Product search state', technology: 'Pinia Store', filePath: 'src/store/useProductSearch.js' },
+        // Product Creation Pages
+        { id: 'builder-page', name: 'Product Builder', type: 'page', description: 'AI-powered product creation with tag selection and preview', technology: 'Nuxt Page', filePath: 'pages/view/leggings/builder/index.vue' },
 
-        // Services
-        { id: 'api-service', name: 'apiService', type: 'service', description: 'Authenticated API calls with Bearer token', technology: 'Service', filePath: 'src/services/apiService.js' },
-        { id: 'http-service', name: 'httpService', type: 'service', description: 'Unauthenticated calls with CSRF', technology: 'Service', filePath: 'src/services/httpService.js' },
+        // Shopping Flow Pages
+        { id: 'cart-checkout', name: 'Cart & Checkout', type: 'page', description: 'Shopping cart with shipping selection and Stripe payment', technology: 'Slide-over Component', filePath: 'src/components/checkout/cart/Cart.vue' },
 
-        // API Client
-        { id: 'auth-api', name: 'authApi', type: 'api', description: 'Authentication endpoints', technology: 'API Module', filePath: 'src/api/authApi.js' },
-        { id: 'cart-api', name: 'cartApi', type: 'api', description: 'Cart management endpoints', technology: 'API Module', filePath: 'src/api/cartApi.js' },
-        { id: 'product-api', name: 'productApi', type: 'api', description: 'Product query endpoints', technology: 'API Module', filePath: 'src/api/productApi.js' },
-        { id: 'build-api', name: 'buildApi', type: 'api', description: 'Product builder endpoints', technology: 'API Module', filePath: 'src/api/buildApi.js' },
-        { id: 'order-api', name: 'orderApi', type: 'api', description: 'Order management endpoints', technology: 'API Module', filePath: 'src/api/orderApi.js' },
+        // Account Management Pages
+        { id: 'orders-listing', name: 'Orders Listing', type: 'page', description: 'User order history with status tracking', technology: 'Nuxt Page', filePath: 'pages/orders/index.vue' },
+        { id: 'order-detail', name: 'Order Detail', type: 'page', description: 'Individual order view with timeline and products', technology: 'Nuxt Dynamic Page', filePath: 'pages/orders/[order_hash].vue' },
+        { id: 'profile-page', name: 'Profile', type: 'page', description: 'User profile settings and password management', technology: 'Nuxt Page', filePath: 'pages/profile/index.vue' },
 
-        // External
-        { id: 'backend-api', name: 'MugmeBro API', type: 'external', description: 'Laravel backend REST API', technology: 'REST API' },
-        { id: 'pusher-ws', name: 'Pusher WebSocket', type: 'external', description: 'Real-time event broadcasting', technology: 'Laravel Echo' }
+        // Admin Pages
+        { id: 'admin-released', name: 'Admin Released', type: 'page', description: 'Admin view of published products', technology: 'Nuxt Page', filePath: 'pages/admin/released/index.vue' },
+        { id: 'admin-unreleased', name: 'Admin Unreleased', type: 'page', description: 'Admin view of pending/draft products', technology: 'Nuxt Page', filePath: 'pages/admin/unreleased/index.vue' }
     ],
     relationships: [
-        // Pages → Stores
-        { from: 'builder-page', to: 'use-builder', label: 'Uses' },
-        { from: 'cart-page', to: 'use-cart', label: 'Uses' },
-        { from: 'orders-page', to: 'use-order', label: 'Uses' },
-        { from: 'profile-page', to: 'use-user', label: 'Uses' },
-        { from: 'home-page', to: 'use-product-search', label: 'Uses' },
+        // Discovery flow
+        { from: 'home-page', to: 'leggings-listing', label: 'Browse' },
+        { from: 'home-page', to: 'boxers-listing', label: 'Browse' },
+        { from: 'leggings-listing', to: 'product-detail', label: 'View product' },
+        { from: 'boxers-listing', to: 'product-detail', label: 'View product' },
 
-        // Stores → Services
-        { from: 'use-auth', to: 'http-service', label: 'Login/register' },
-        { from: 'use-user', to: 'api-service', label: 'Fetch user' },
-        { from: 'use-cart', to: 'api-service', label: 'Cart operations' },
-        { from: 'use-builder', to: 'api-service', label: 'Build product' },
+        // Builder flow
+        { from: 'leggings-listing', to: 'builder-page', label: 'Create custom' },
+        { from: 'builder-page', to: 'product-detail', label: 'View created' },
 
-        // Services → API
-        { from: 'api-service', to: 'auth-api', label: 'Routes to' },
-        { from: 'api-service', to: 'cart-api', label: 'Routes to' },
-        { from: 'api-service', to: 'product-api', label: 'Routes to' },
-        { from: 'api-service', to: 'build-api', label: 'Routes to' },
-        { from: 'api-service', to: 'order-api', label: 'Routes to' },
-        { from: 'http-service', to: 'auth-api', label: 'CSRF routes' },
+        // Shopping flow
+        { from: 'product-detail', to: 'cart-checkout', label: 'Add to cart' },
+        { from: 'cart-checkout', to: 'order-detail', label: 'Order placed' },
 
-        // API → External
-        { from: 'auth-api', to: 'backend-api', label: 'HTTP' },
-        { from: 'cart-api', to: 'backend-api', label: 'HTTP' },
-        { from: 'product-api', to: 'backend-api', label: 'HTTP' },
-        { from: 'build-api', to: 'backend-api', label: 'HTTP' },
-        { from: 'order-api', to: 'backend-api', label: 'HTTP' },
+        // Account flow
+        { from: 'profile-page', to: 'orders-listing', label: 'View orders' },
+        { from: 'orders-listing', to: 'order-detail', label: 'View details' },
 
-        // Real-time
-        { from: 'use-builder', to: 'pusher-ws', label: 'Product updates' },
-        { from: 'use-order', to: 'pusher-ws', label: 'Order updates' }
+        // Admin flow
+        { from: 'admin-unreleased', to: 'admin-released', label: 'Release' }
     ],
     nodeDetails: {
-        'use-cart': {
-            title: 'useCart Store',
-            type: 'Pinia Store',
-            description: 'Manages shopping cart state including items, coupons, shipping addresses, and checkout flow.',
-            technology: 'Pinia / Vue 3',
-            filePath: 'src/store/useCart.js',
-            dependencies: ['apiService', 'cartApi']
+        'home-page': {
+            title: 'Home Page',
+            type: 'Nuxt Page',
+            description: 'Landing page displaying product showcase, featured items, and promotional content. Entry point for product discovery.',
+            technology: 'Nuxt 3 / Vue 3',
+            filePath: 'pages/index.vue',
+            components: ['FrontPage', 'Banner', 'Nav', 'ProductGrid'],
+            stores: ['useProductSearch', 'useProductFilters', 'useBanner']
         },
-        'use-builder': {
-            title: 'useBuilder Store',
-            type: 'Pinia Store',
-            description: 'Manages product builder state including selected product type, tags, description, and generation progress.',
-            technology: 'Pinia / Vue 3',
-            filePath: 'src/store/useBuilder.js',
-            dependencies: ['apiService', 'buildApi', 'Pusher']
+        'leggings-listing': {
+            title: 'Leggings Listing',
+            type: 'Nuxt Page',
+            description: 'Product listing page with search, filters, and grid display. Supports pagination and sorting.',
+            technology: 'Nuxt 3 / Vue 3',
+            filePath: 'pages/view/leggings/index.vue',
+            components: ['ProductGrid', 'ProductSearch', 'ProductFilters', 'Pagination'],
+            stores: ['useProductSearch', 'useProductFilters', 'useProductPages']
         },
-        'api-service': {
-            title: 'apiService',
-            type: 'Service',
-            description: 'Handles authenticated API calls with Bearer token management and automatic token refresh on 401 errors.',
-            technology: 'JavaScript / Axios',
-            filePath: 'src/services/apiService.js',
-            dependencies: ['httpService']
+        'product-detail': {
+            title: 'Product Detail',
+            type: 'Nuxt Dynamic Page',
+            description: 'Individual product view showing gallery, details, sizing guide, and add-to-cart functionality.',
+            technology: 'Nuxt 3 / Vue 3',
+            filePath: 'pages/view/leggings/[slug].vue',
+            components: ['ProductDetails', 'ProductGallery', 'SizeGuide', 'AddToCartButton'],
+            stores: ['useCart', 'useUser']
+        },
+        'builder-page': {
+            title: 'Product Builder',
+            type: 'Nuxt Page',
+            description: 'AI-powered product creation interface. Users select tags, enter descriptions, and generate custom designs via DALL-E.',
+            technology: 'Nuxt 3 / Vue 3',
+            filePath: 'pages/view/leggings/builder/index.vue',
+            components: ['ProductBuilder', 'SkinPicker', 'WordTag', 'CountdownTimer'],
+            stores: ['useBuilder', 'useLogo'],
+            realtime: 'WebSocket updates via Pusher for generation progress'
+        },
+        'cart-checkout': {
+            title: 'Cart & Checkout',
+            type: 'Slide-over Component',
+            description: 'Shopping cart slide-over with item management, coupon entry, shipping address, rate selection, and Stripe checkout.',
+            technology: 'Vue 3 Component',
+            filePath: 'src/components/checkout/cart/Cart.vue',
+            components: ['CartItem', 'CartSummary', 'CouponEntry', 'ShippingInfo', 'ShippingRates'],
+            stores: ['useCart', 'useUser']
+        },
+        'orders-listing': {
+            title: 'Orders Listing',
+            type: 'Nuxt Page',
+            description: 'User order history showing all past orders with status, dates, and totals.',
+            technology: 'Nuxt 3 / Vue 3',
+            filePath: 'pages/orders/index.vue',
+            components: ['OrdersList', 'Pagination'],
+            stores: ['useOrder', 'useUser']
+        },
+        'order-detail': {
+            title: 'Order Detail',
+            type: 'Nuxt Dynamic Page',
+            description: 'Individual order view with timeline tracking, product list, shipping info, and payment details.',
+            technology: 'Nuxt 3 / Vue 3',
+            filePath: 'pages/orders/[order_hash].vue',
+            components: ['OrderTimeline', 'OrderSummary', 'ProductList'],
+            stores: ['useOrder'],
+            realtime: 'WebSocket updates for order status changes'
+        },
+        'profile-page': {
+            title: 'Profile',
+            type: 'Nuxt Page',
+            description: 'User account settings including personal information and password management.',
+            technology: 'Nuxt 3 / Vue 3',
+            filePath: 'pages/profile/index.vue',
+            components: ['UpdatePasswordForm', 'UpdatePersonalInformationForm'],
+            stores: ['useUser']
+        },
+        'admin-released': {
+            title: 'Admin Released',
+            type: 'Nuxt Page',
+            description: 'Admin view for managing published/released products.',
+            technology: 'Nuxt 3 / Vue 3',
+            filePath: 'pages/admin/released/index.vue',
+            components: ['ProductGrid'],
+            stores: ['useUser']
+        },
+        'admin-unreleased': {
+            title: 'Admin Unreleased',
+            type: 'Nuxt Page',
+            description: 'Admin view for managing pending/unreleased products awaiting approval.',
+            technology: 'Nuxt 3 / Vue 3',
+            filePath: 'pages/admin/unreleased/index.vue',
+            components: ['ProductGrid'],
+            stores: ['useUser']
         }
     }
 };

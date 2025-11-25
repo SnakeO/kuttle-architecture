@@ -1,5 +1,6 @@
 // ============================================================
 // Frontend UI Subsystem - Diagram Generator
+// Page-centric view with User Journey groupings
 // ============================================================
 
 // Define flows with their active nodes and edges for interactive highlighting
@@ -9,145 +10,144 @@ export const flows = {
         nodes: ['*'],
         edges: ['*']
     },
-    'product-builder': {
-        label: 'Product Builder Flow',
-        nodes: ['builderPage', 'useBuilder', 'apiSvc', 'buildApi', 'backendApi', 'pusherWs'],
+    'discovery': {
+        label: 'Product Discovery Flow',
+        nodes: ['homePage', 'leggingsListing', 'boxersListing', 'productDetail', 'useCart'],
         edges: [
+            'homePage->leggingsListing',
+            'homePage->boxersListing',
+            'leggingsListing->productDetail',
+            'boxersListing->productDetail',
+            'productDetail->useCart'
+        ]
+    },
+    'creation': {
+        label: 'Product Creation Flow',
+        nodes: ['leggingsListing', 'builderPage', 'productDetail', 'useBuilder', 'buildApi'],
+        edges: [
+            'leggingsListing->builderPage',
+            'builderPage->productDetail',
             'builderPage->useBuilder',
-            'useBuilder->apiSvc',
-            'apiSvc->buildApi',
-            'buildApi->backendApi',
-            'useBuilder->pusherWs'
+            'useBuilder->buildApi'
         ]
     },
-    'shopping-cart': {
-        label: 'Shopping Cart Flow',
-        nodes: ['cartPage', 'useCart', 'apiSvc', 'cartApi', 'backendApi'],
+    'shopping': {
+        label: 'Shopping & Checkout Flow',
+        nodes: ['productDetail', 'cartCheckout', 'orderDetail', 'useCart', 'cartApi'],
         edges: [
-            'cartPage->useCart',
-            'useCart->apiSvc',
-            'apiSvc->cartApi',
-            'cartApi->backendApi'
+            'productDetail->cartCheckout',
+            'cartCheckout->orderDetail',
+            'productDetail->useCart',
+            'cartCheckout->useCart',
+            'useCart->cartApi'
         ]
     },
-    'authentication': {
-        label: 'Authentication Flow',
-        nodes: ['useAuth', 'useUser', 'httpSvc', 'apiSvc', 'authApi', 'backendApi'],
+    'account': {
+        label: 'Account Management Flow',
+        nodes: ['profilePage', 'ordersListing', 'orderDetail', 'useUser', 'useOrder'],
         edges: [
-            'useAuth->httpSvc',
-            'useUser->apiSvc',
-            'httpSvc->authApi',
-            'apiSvc->authApi',
-            'authApi->backendApi'
+            'profilePage->ordersListing',
+            'ordersListing->orderDetail',
+            'profilePage->useUser',
+            'ordersListing->useOrder',
+            'orderDetail->useOrder'
         ]
     },
-    'real-time': {
-        label: 'Real-time Updates',
-        nodes: ['useBuilder', 'useOrder', 'pusherWs'],
+    'admin': {
+        label: 'Admin Flow',
+        nodes: ['adminReleased', 'adminUnreleased', 'useUser'],
         edges: [
-            'useBuilder->pusherWs',
-            'useOrder->pusherWs'
-        ]
-    },
-    'data-flow': {
-        label: 'Data Flow (Top to Bottom)',
-        nodes: ['homePage', 'builderPage', 'cartPage', 'useBuilder', 'useCart', 'useUser', 'apiSvc', 'httpSvc', 'productApi', 'cartApi', 'buildApi', 'backendApi'],
-        edges: [
-            'homePage->useSearch',
-            'builderPage->useBuilder',
-            'cartPage->useCart',
-            'useBuilder->apiSvc',
-            'useCart->apiSvc',
-            'apiSvc->productApi',
-            'apiSvc->cartApi',
-            'apiSvc->buildApi',
-            'productApi->backendApi',
-            'cartApi->backendApi',
-            'buildApi->backendApi'
+            'adminUnreleased->adminReleased',
+            'adminReleased->useUser',
+            'adminUnreleased->useUser'
         ]
     }
 };
 
 export function generateDiagram() {
     return `graph TB
-    subgraph pages["Pages (Routes)"]
-        homePage["<b>Home</b><br/><small>Product Grid</small>"]
-        builderPage["<b>Product Builder</b><br/><small>AI Creation</small>"]
-        cartPage["<b>Cart/Checkout</b><br/><small>Payment Flow</small>"]
-        ordersPage["<b>Orders</b><br/><small>History</small>"]
-        profilePage["<b>Profile</b><br/><small>Settings</small>"]
+    subgraph discovery["Product Discovery"]
+        homePage["<b>Home</b><br/><small>Product Showcase</small>"]
+        leggingsListing["<b>Leggings Listing</b><br/><small>Browse & Search</small>"]
+        boxersListing["<b>Boxers Listing</b><br/><small>Browse Products</small>"]
+        productDetail["<b>Product Detail</b><br/><small>[slug] View</small>"]
     end
 
-    subgraph stores["Pinia Stores"]
-        useAuth["<b>useAuth</b><br/><small>Modal State</small>"]
-        useUser["<b>useUser</b><br/><small>Session</small>"]
-        useCart["<b>useCart</b><br/><small>Cart State</small>"]
-        useBuilder["<b>useBuilder</b><br/><small>Builder State</small>"]
-        useOrder["<b>useOrder</b><br/><small>Order State</small>"]
-        useSearch["<b>useProductSearch</b><br/><small>Search State</small>"]
+    subgraph creation["Product Creation"]
+        builderPage["<b>Product Builder</b><br/><small>AI Customization</small>"]
     end
 
-    subgraph services["Services"]
-        apiSvc["<b>apiService</b><br/><small>Bearer Auth</small>"]
-        httpSvc["<b>httpService</b><br/><small>CSRF</small>"]
+    subgraph shopping["Shopping Flow"]
+        cartCheckout["<b>Cart & Checkout</b><br/><small>Payment Flow</small>"]
     end
 
-    subgraph api["API Client"]
-        authApi["<b>authApi</b>"]
-        cartApi["<b>cartApi</b>"]
-        productApi["<b>productApi</b>"]
-        buildApi["<b>buildApi</b>"]
-        orderApi["<b>orderApi</b>"]
+    subgraph account["Account Management"]
+        ordersListing["<b>Orders</b><br/><small>Order History</small>"]
+        orderDetail["<b>Order Detail</b><br/><small>[hash] View</small>"]
+        profilePage["<b>Profile</b><br/><small>Account Settings</small>"]
     end
 
-    subgraph external["External"]
-        backendApi["<b>MugmeBro API</b><br/><small>Laravel</small>"]
-        pusherWs["<b>Pusher</b><br/><small>WebSocket</small>"]
+    subgraph admin["Administration"]
+        adminReleased["<b>Admin Released</b><br/><small>Published Products</small>"]
+        adminUnreleased["<b>Admin Unreleased</b><br/><small>Pending Products</small>"]
     end
 
-    %% Pages → Stores
-    homePage --> useSearch
-    builderPage --> useBuilder
-    cartPage --> useCart
-    ordersPage --> useOrder
-    profilePage --> useUser
+    subgraph stores["State Management"]
+        useBuilder["<b>useBuilder</b><br/><small>Pinia Store</small>"]
+        useCart["<b>useCart</b><br/><small>Pinia Store</small>"]
+        useUser["<b>useUser</b><br/><small>Pinia Store</small>"]
+        useOrder["<b>useOrder</b><br/><small>Pinia Store</small>"]
+    end
 
-    %% Auth flow
-    useAuth --> httpSvc
-    useUser --> apiSvc
+    subgraph api["API Layer"]
+        buildApi["<b>buildApi</b><br/><small>API Module</small>"]
+        cartApi["<b>cartApi</b><br/><small>API Module</small>"]
+    end
 
-    %% Store → Service
-    useCart --> apiSvc
-    useBuilder --> apiSvc
-    useOrder --> apiSvc
-    useSearch --> apiSvc
+    %% Discovery navigation
+    homePage -->|"browse"| leggingsListing
+    homePage -->|"browse"| boxersListing
+    leggingsListing -->|"view"| productDetail
+    boxersListing -->|"view"| productDetail
 
-    %% Service → API
-    httpSvc --> authApi
-    apiSvc --> authApi
-    apiSvc --> cartApi
-    apiSvc --> productApi
-    apiSvc --> buildApi
-    apiSvc --> orderApi
+    %% Builder flow
+    leggingsListing -->|"create"| builderPage
+    builderPage -->|"product ready"| productDetail
 
-    %% API → Backend
-    authApi --> backendApi
-    cartApi --> backendApi
-    productApi --> backendApi
-    buildApi --> backendApi
-    orderApi --> backendApi
+    %% Shopping flow
+    productDetail -->|"add to cart"| cartCheckout
+    cartCheckout -->|"order placed"| orderDetail
 
-    %% Real-time
-    useBuilder -->|"product updates"| pusherWs
-    useOrder -->|"order updates"| pusherWs
+    %% Account flow
+    ordersListing -->|"view"| orderDetail
+    profilePage -->|"view orders"| ordersListing
 
-    classDef frontend fill:#06b6d4,stroke:#0891b2,color:#fff
-    classDef service fill:#3fb950,stroke:#238636,color:#fff
-    classDef api fill:#ff7b72,stroke:#da3633,color:#fff
-    classDef external fill:#8b949e,stroke:#6e7681,color:#fff
+    %% Admin flow
+    adminUnreleased -->|"release"| adminReleased
 
-    class homePage,builderPage,cartPage,ordersPage,profilePage frontend
-    class useAuth,useUser,useCart,useBuilder,useOrder,useSearch,apiSvc,httpSvc service
-    class authApi,cartApi,productApi,buildApi,orderApi api
-    class backendApi,pusherWs external`;
+    %% Page → Store relationships
+    builderPage -->|"manages state"| useBuilder
+    productDetail -->|"add to cart"| useCart
+    cartCheckout -->|"manages cart"| useCart
+    profilePage -->|"auth state"| useUser
+    ordersListing -->|"order data"| useOrder
+    orderDetail -->|"order data"| useOrder
+    adminReleased -->|"auth"| useUser
+    adminUnreleased -->|"auth"| useUser
+
+    %% Store → API relationships
+    useBuilder -->|"build()"| buildApi
+    useCart -->|"cart ops"| cartApi
+
+    classDef page fill:#06b6d4,stroke:#0891b2,color:#fff
+    classDef dynamicPage fill:#14b8a6,stroke:#0d9488,color:#fff
+    classDef adminPage fill:#f97316,stroke:#ea580c,color:#fff
+    classDef store fill:#8b5cf6,stroke:#7c3aed,color:#fff
+    classDef apiModule fill:#f59e0b,stroke:#d97706,color:#fff
+
+    class homePage,leggingsListing,boxersListing,builderPage,cartCheckout,ordersListing,profilePage page
+    class productDetail,orderDetail dynamicPage
+    class adminReleased,adminUnreleased adminPage
+    class useBuilder,useCart,useUser,useOrder store
+    class buildApi,cartApi apiModule`;
 }

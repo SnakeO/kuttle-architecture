@@ -18,7 +18,8 @@ registerView('containers', {
     data
 });
 
-// Register clickable nodes - clicking api drills into web-api-components
+// Register clickable nodes - clicking api drills into web-api-components, frontend drills into frontend-ui
 registerClickableNodes('containers', {
-    'api': 'web-api-components'
+    'api': 'web-api-components',
+    'frontend': 'frontend-ui'
 });

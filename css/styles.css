@@ -21,6 +21,12 @@
     --color-controller: #e3b341;
     --color-frontend: #06b6d4;
 
+    /* Frontend-specific types */
+    --color-page: #06b6d4;           /* Cyan - Vue pages */
+    --color-component: #10b981;       /* Green - Vue components */
+    --color-store: #8b5cf6;           /* Purple - Pinia stores */
+    --color-api-module: #f59e0b;      /* Amber - API modules */
+
     /* Layout */
     --sidebar-width: 280px;
     --header-height: 60px;

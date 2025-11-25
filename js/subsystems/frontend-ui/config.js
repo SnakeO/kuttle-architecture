@@ -1,19 +1,19 @@
 // ============================================================
 // Frontend UI Subsystem - Configuration
+// Page-centric view with user journey organization
 // ============================================================
 
 export const config = {
-    title: 'Frontend UI',
-    description: 'Nuxt 3 / Vue 3 single-page application for product creation and e-commerce.',
+    title: 'Frontend UI - Pages',
+    description: 'Nuxt 3 / Vue 3 single-page application organized by user journey. Click any page to drill into its component architecture.',
     keyInsights: [
-        'Nuxt 3 with file-based routing (pages/ directory)',
-        'Pinia stores with Composition API pattern (12 stores)',
-        'Two-token auth: httpService for CSRF, apiService for Bearer',
-        'Real-time via Laravel Echo / Pusher WebSocket',
-        'Storefront UI v2 + Tailwind CSS component library',
-        'Event bus (Mitt) for cross-component communication',
-        'Deployed to Cloudflare Pages (SSG + client-side)',
-        'Auto token refresh on 401 response errors'
+        'Pages organized by user journey: Discovery, Creation, Shopping, Account, Admin',
+        'Click any page node to drill into its Vue components and store dependencies',
+        'Dynamic pages ([slug], [hash]) handle parameterized routes',
+        'Cart & Checkout is a slide-over component, not a dedicated route',
+        'Real-time updates via Pusher WebSocket on Builder and Order pages',
+        'Admin pages require elevated permissions',
+        'All pages share common Nav, Footer, and Auth modal components'
     ],
     sequences: [
         {

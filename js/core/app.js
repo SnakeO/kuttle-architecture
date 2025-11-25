@@ -404,13 +404,14 @@ async function renderView() {
         const nodeMap = getClickableNodes(state.currentView);
         Object.entries(nodeMap).forEach(([nodeId, targetView]) => {
             // Try multiple selector patterns for Mermaid compatibility
+            // Note: Nodes inside subgraphs have IDs like flowchart-SubgraphName-nodeId-123
             const selectors = [
-                `[id*="flowchart-${nodeId}-"]`,      // Standard: flowchart-nodeId-123
-                `[id^="flowchart-${nodeId}"]`,       // Starts with: flowchart-nodeId
-                `.node[id*="${nodeId}"]`,            // Node class with ID containing nodeId
-                `g.node[id*="${nodeId}"]`,           // g.node containing nodeId
-                `[id="${nodeId}"]`,                  // Exact match
-                `g[id*="${nodeId}"]`                 // Any g containing nodeId
+                `g[id*="-${nodeId}-"]`,               // Subgraph-scoped: -nodeId- anywhere
+                `[id*="flowchart-${nodeId}-"]`,       // Standard: flowchart-nodeId-123
+                `[id^="flowchart-${nodeId}"]`,        // Starts with: flowchart-nodeId
+                `g[id*="${nodeId}"]`,                 // Any g containing nodeId
+                `.node[id*="${nodeId}"]`,             // Node class with ID containing nodeId
+                `[id="${nodeId}"]`                    // Exact match
             ];
 
             let nodeEl = null;
@@ -471,8 +472,55 @@ function updateNavTree() {
     // Helper to check if current view is in a branch
     const isInBranch = (viewIds) => viewIds.includes(state.currentView);
 
-    // Build subsystem items dynamically
-    const subsystemItems = subsystems.map(sub => {
+    // Separate frontend and backend subsystems by parentViewId
+    const frontendSubsystems = subsystems.filter(s => s.parentViewId === 'containers');
+    const backendSubsystems = subsystems.filter(s => s.parentViewId === 'web-api-components');
+
+    // Build frontend subsystem items (appear as siblings to C3: Web API)
+    const frontendItems = frontendSubsystems.map(sub => {
+        // Get child views (page drill-downs)
+        const childViews = Object.keys(registry.views).filter(viewId => registry.hierarchy[viewId] === sub.id);
+        const allSubViews = [sub.id, ...childViews];
+        const isExpanded = isInBranch(allSubViews);
+
+        if (!sub.implemented) {
+            return `
+                <li class="nav-item">
+                    <a class="nav-link" style="opacity: 0.5; cursor: not-allowed;">
+                        <span class="icon c3"></span>
+                        <span>${sub.name}</span>
+                        <span class="placeholder-badge">soon</span>
+                    </a>
+                </li>
+            `;
+        }
+
+        const childItems = childViews.map(viewId => {
+            const view = getView(viewId);
+            return `
+                <li class="nav-item">
+                    <a class="nav-link ${state.currentView === viewId ? 'active' : ''}" onclick="window.navigateTo('${viewId}')">
+                        <span class="icon c3"></span>
+                        <span>${view.title}</span>
+                    </a>
+                </li>
+            `;
+        }).join('');
+
+        return `
+            <li class="nav-item ${isExpanded ? 'expanded' : ''}">
+                <a class="nav-link ${state.currentView === sub.id ? 'active' : ''}" onclick="window.navigateTo('${sub.id}')">
+                    <span class="icon c3"></span>
+                    <span>${sub.name}</span>
+                    ${childViews.length > 0 ? '<span class="nav-toggle">▶</span>' : ''}
+                </a>
+                ${childViews.length > 0 ? `<ul class="nav-children">${childItems}</ul>` : ''}
+            </li>
+        `;
+    }).join('');
+
+    // Build backend subsystem items dynamically
+    const subsystemItems = backendSubsystems.map(sub => {
         // Only show code views if showCodeLevel is enabled
         const codeViews = appConfig.showCodeLevel
             ? Object.keys(registry.views).filter(viewId => registry.hierarchy[viewId] === sub.id)
@@ -538,15 +586,21 @@ function updateNavTree() {
         </li>
     `).join('');
 
-    // All views that are under web-api-components
-    const webApiChildren = ['web-api-components', ...subsystems.map(s => s.id)];
+    // Track all frontend descendants for branch expansion
+    const frontendDescendants = frontendSubsystems.flatMap(sub => {
+        const childViews = Object.keys(registry.views).filter(viewId => registry.hierarchy[viewId] === sub.id);
+        return [sub.id, ...childViews];
+    });
+
+    // All views that are under web-api-components (backend only)
+    const webApiChildren = ['web-api-components', ...backendSubsystems.map(s => s.id)];
     const allWebApiDescendants = [...webApiChildren];
-    subsystems.forEach(sub => {
+    backendSubsystems.forEach(sub => {
         Object.keys(registry.views).filter(v => registry.hierarchy[v] === sub.id).forEach(v => allWebApiDescendants.push(v));
     });
 
-    // All views under containers
-    const containersDescendants = ['containers', ...allWebApiDescendants];
+    // All views under containers (includes both frontend and backend branches)
+    const containersDescendants = ['containers', ...frontendDescendants, ...allWebApiDescendants];
 
     navTree.innerHTML = `
         <li class="nav-item ${state.currentView === 'system-context' ? 'expanded' : ''}">
@@ -562,6 +616,7 @@ function updateNavTree() {
                 <span class="nav-toggle">▶</span>
             </a>
             <ul class="nav-children">
+                ${frontendItems}
                 <li class="nav-item ${isInBranch(allWebApiDescendants) ? 'expanded' : ''}">
                     <a class="nav-link ${state.currentView === 'web-api-components' ? 'active' : ''}" onclick="window.navigateTo('web-api-components')">
                         <span class="icon c3"></span>

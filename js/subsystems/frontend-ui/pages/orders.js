@@ -71,6 +71,61 @@ registerView('page-orders', {
         'Requires authentication (useUser)',
         'Click an order to view detailed order information'
     ],
+    sequences: [
+        {
+            title: 'Load Orders',
+            description: 'Page loads user order history on mount',
+            diagram: `sequenceDiagram
+    participant U as User
+    participant P as orders/index.vue
+    participant S as useOrder
+    participant A as orderApi
+    participant API as MugmeBro API
+
+    U->>P: Navigate to /orders
+    P->>P: onMounted()
+    P->>S: fetchOrders()
+    S->>A: GET /orders
+    A->>API: Fetch user orders
+    API-->>A: Order list
+    A-->>S: Store orders
+    S-->>P: Reactive update
+    P-->>U: Display OrdersList`
+        },
+        {
+            title: 'Paginate Orders',
+            description: 'User navigates through order pages',
+            diagram: `sequenceDiagram
+    participant U as User
+    participant PG as Pagination
+    participant P as orders/index.vue
+    participant S as useOrder
+    participant A as orderApi
+    participant API as MugmeBro API
+
+    U->>PG: Click page number
+    PG->>P: emit page-change(page)
+    P->>S: fetchOrders(page)
+    S->>A: GET /orders?page={n}
+    A->>API: Fetch page
+    API-->>A: Paginated orders
+    A-->>S: Update store
+    S-->>P: Reactive update
+    P-->>U: Show new page`
+        },
+        {
+            title: 'View Order Details',
+            description: 'User clicks to view individual order',
+            diagram: `sequenceDiagram
+    participant U as User
+    participant OL as OrdersList
+    participant R as Router
+
+    U->>OL: Click order row
+    OL->>R: navigateTo(/orders/:hash)
+    R-->>U: Load Order Detail page`
+        }
+    ],
     generator: generateDiagram,
     data
 });

@@ -83,6 +83,63 @@ registerView('page-order-detail', {
         'Real-time updates via Pusher for status changes',
         'Displays shipping info, payment details, and ordered items'
     ],
+    sequences: [
+        {
+            title: 'Load Order Details',
+            description: 'Page loads order details from API using URL hash',
+            diagram: `sequenceDiagram
+    participant R as Router
+    participant P as [order_hash].vue
+    participant S as useOrder
+    participant A as orderApi
+    participant API as MugmeBro API
+    participant PS as Pusher
+
+    R->>P: Navigate to /orders/:hash
+    P->>P: useAsyncData()
+    P->>S: fetchOrder(hash)
+    S->>A: GET /orders/:hash
+    A->>API: Fetch order
+    API-->>A: Order data
+    A-->>S: Store order
+    S->>PS: Subscribe to channel
+    S-->>P: Render components
+    P-->>R: Page ready`
+        },
+        {
+            title: 'Real-time Status Update',
+            description: 'Order status changes trigger automatic UI update',
+            diagram: `sequenceDiagram
+    participant PF as Printful
+    participant API as MugmeBro API
+    participant PS as Pusher
+    participant S as useOrder
+    participant OT as OrderTimeline
+    participant U as User
+
+    PF->>API: Webhook: status changed
+    API->>API: Update order in DB
+    API->>PS: Broadcast order.updated
+    PS-->>S: WebSocket event
+    S->>S: updateOrder(data)
+    S-->>OT: Reactive update
+    OT-->>U: Show new status step
+
+    Note over OT,U: Timeline animates to new state`
+        },
+        {
+            title: 'View Tracking Info',
+            description: 'User clicks tracking link to view shipment',
+            diagram: `sequenceDiagram
+    participant U as User
+    participant OT as OrderTimeline
+    participant W as Window
+
+    U->>OT: Click tracking link
+    OT->>W: window.open(trackingUrl)
+    W-->>U: Carrier tracking page`
+        }
+    ],
     generator: generateDiagram,
     data
 });

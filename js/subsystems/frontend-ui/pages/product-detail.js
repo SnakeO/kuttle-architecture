@@ -83,6 +83,81 @@ registerView('page-product-detail', {
         'SizeGuide helps users choose correct sizing',
         'Add to cart triggers useCart store which calls cartApi'
     ],
+    sequences: [
+        {
+            title: 'Load Product',
+            description: 'Page loads product details from API using URL slug',
+            diagram: `sequenceDiagram
+    participant R as Router
+    participant P as [slug].vue
+    participant A as productApi
+    participant API as MugmeBro API
+
+    R->>P: Navigate to /view/leggings/:slug
+    P->>P: useAsyncData()
+    P->>A: GET /products/:slug
+    A->>API: Fetch product
+    API-->>A: Product data
+    A-->>P: Store product
+    P->>P: Render components
+    P-->>R: Page ready`
+        },
+        {
+            title: 'Add to Cart',
+            description: 'User selects size and adds product to cart',
+            diagram: `sequenceDiagram
+    participant U as User
+    participant PD as ProductDetails
+    participant SG as SizeGuide
+    participant S as useCart
+    participant A as cartApi
+    participant API as MugmeBro API
+
+    U->>SG: Select size
+    SG->>PD: emit size-selected(size)
+    PD->>PD: Enable add button
+    U->>PD: Click "Add to Cart"
+    PD->>S: addItem(product, variant)
+    S->>A: POST /carts/{uuid}/items
+    A->>API: Add item to cart
+    API-->>A: Updated cart
+    A-->>S: Store cart data
+    S-->>PD: Show success
+    PD-->>U: Open cart slide-over`
+        },
+        {
+            title: 'Browse Gallery',
+            description: 'User navigates through product images',
+            diagram: `sequenceDiagram
+    participant U as User
+    participant PG as ProductGallery
+
+    U->>PG: Click thumbnail
+    PG->>PG: setActiveImage(index)
+    PG-->>U: Show full-size image
+    U->>PG: Swipe/arrow navigation
+    PG->>PG: nextImage() / prevImage()
+    PG-->>U: Animate transition`
+        },
+        {
+            title: 'Share Product',
+            description: 'User shares product on social media',
+            diagram: `sequenceDiagram
+    participant U as User
+    participant SB as ShareBtn
+    participant W as Web Share API
+
+    U->>SB: Click share button
+    SB->>SB: Build share data
+    alt Native share supported
+        SB->>W: navigator.share()
+        W-->>U: Native share dialog
+    else Fallback
+        SB->>SB: Copy URL to clipboard
+        SB-->>U: Show "Link copied" toast
+    end`
+        }
+    ],
     generator: generateDiagram,
     data
 });

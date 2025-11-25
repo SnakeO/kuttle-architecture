@@ -96,6 +96,109 @@ registerView('page-cart-checkout', {
         'ShippingInfo collects address, ShippingRates shows options',
         'Checkout redirects to Stripe hosted checkout page'
     ],
+    sequences: [
+        {
+            title: 'Update Cart Item',
+            description: 'User updates quantity or removes item from cart',
+            diagram: `sequenceDiagram
+    participant U as User
+    participant CI as CartItem
+    participant S as useCart
+    participant A as cartApi
+    participant API as MugmeBro API
+
+    U->>CI: Change quantity
+    CI->>S: updateQuantity(itemId, qty)
+    S->>A: PUT /carts/{uuid}/items/{id}
+    A->>API: Update item
+    API-->>A: Updated cart
+    A-->>S: Store cart data
+    S-->>CI: Update display
+    CI-->>U: Show new totals`
+        },
+        {
+            title: 'Apply Coupon',
+            description: 'User applies a promotional coupon code',
+            diagram: `sequenceDiagram
+    participant U as User
+    participant CE as CouponEntry
+    participant S as useCart
+    participant A as cartApi
+    participant API as MugmeBro API
+
+    U->>CE: Enter coupon code
+    CE->>S: applyCoupon(code)
+    S->>A: POST /carts/{uuid}/coupons
+    A->>API: Validate & apply
+    alt Valid coupon
+        API-->>A: Discount applied
+        A-->>S: Update cart totals
+        S-->>CE: Show success
+        CE-->>U: Display discount
+    else Invalid coupon
+        API-->>A: Error response
+        A-->>S: Set error
+        S-->>CE: Show error
+        CE-->>U: Display error message
+    end`
+        },
+        {
+            title: 'Calculate Shipping',
+            description: 'User enters address and selects shipping rate',
+            diagram: `sequenceDiagram
+    participant U as User
+    participant SI as ShippingInfo
+    participant SR as ShippingRates
+    participant S as useCart
+    participant A as cartApi
+    participant API as MugmeBro API
+
+    U->>SI: Enter shipping address
+    SI->>S: setShippingAddress(address)
+    S->>A: PUT /carts/{uuid}
+    A->>API: Update cart address
+    API-->>A: Fetch rates from Printful
+    API-->>A: Shipping options
+    A-->>S: Store rates
+    S-->>SR: Display rates
+    U->>SR: Select rate
+    SR->>S: selectShippingRate(rateId)
+    S->>A: PUT /carts/{uuid}
+    A->>API: Save selected rate
+    API-->>S: Updated cart
+    S-->>SR: Update totals
+    SR-->>U: Show final price`
+        },
+        {
+            title: 'Checkout with Stripe',
+            description: 'User completes checkout and pays via Stripe',
+            diagram: `sequenceDiagram
+    participant U as User
+    participant C as Cart
+    participant S as useCart
+    participant A as cartApi
+    participant API as MugmeBro API
+    participant ST as Stripe
+
+    U->>C: Click "Checkout"
+    C->>S: checkout()
+    S->>A: GET /carts/{uuid}/checkout-url
+    A->>API: Create checkout session
+    API->>ST: Create Stripe session
+    ST-->>API: Session URL
+    API-->>A: Checkout URL
+    A-->>S: Store URL
+    S-->>C: Redirect
+    C->>ST: window.location = stripeUrl
+    ST-->>U: Stripe payment page
+
+    Note over U,ST: User completes payment on Stripe
+
+    ST->>API: Webhook: payment.success
+    API->>API: Create Order
+    ST-->>U: Redirect to success page`
+        }
+    ],
     generator: generateDiagram,
     data
 });

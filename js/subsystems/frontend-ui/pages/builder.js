@@ -91,6 +91,76 @@ registerView('page-builder', {
         'useBuilder store manages generation state via buildApi',
         'Pusher WebSocket delivers real-time generation progress'
     ],
+    sequences: [
+        {
+            title: 'Generate Product',
+            description: 'User creates AI-generated product design with selected tags',
+            diagram: `sequenceDiagram
+    participant U as User
+    participant PB as ProductBuilder
+    participant WT as WordTag
+    participant S as useBuilder
+    participant A as buildApi
+    participant API as MugmeBro API
+    participant P as Pusher
+
+    U->>WT: Select style tags
+    WT->>PB: emit tag-selected
+    PB->>S: addTag(tagId)
+    U->>PB: Click "Generate"
+    PB->>S: createProduct()
+    S->>A: build(tags)
+    A->>API: POST /make-printful-product
+    API-->>A: { productId, status: processing }
+    A-->>S: Set loading state
+    S-->>PB: Show CountdownTimer
+
+    Note over API,P: DALL-E generates image async
+
+    API->>P: Broadcast product.updated
+    P-->>S: WebSocket event
+    S->>S: updateProduct(data)
+    S-->>PB: Hide countdown
+    PB-->>U: Display generated product`
+        },
+        {
+            title: 'Select Skin Tone',
+            description: 'User customizes product with skin tone selection',
+            diagram: `sequenceDiagram
+    participant U as User
+    participant SP as SkinPicker
+    participant PB as ProductBuilder
+    participant S as useBuilder
+
+    U->>SP: Select skin tone
+    SP->>PB: emit skin-selected(skinId)
+    PB->>S: setSkinTone(skinId)
+    S-->>PB: Update preview
+    PB-->>U: Show updated mockup`
+        },
+        {
+            title: 'View Previous Products',
+            description: 'User views and selects from previously generated products',
+            diagram: `sequenceDiagram
+    participant U as User
+    participant UPP as UserProductPickerGrid
+    participant S as useBuilder
+    participant A as buildApi
+    participant API as MugmeBro API
+
+    U->>UPP: Open product picker
+    UPP->>S: loadUserProducts()
+    S->>A: GET /produced-products
+    A->>API: Fetch user products
+    API-->>A: Product list
+    A-->>S: Store products
+    S-->>UPP: Display grid
+    U->>UPP: Select product
+    UPP->>S: selectProduct(productId)
+    S-->>UPP: Close picker
+    UPP-->>U: Show selected product`
+        }
+    ],
     generator: generateDiagram,
     data
 });

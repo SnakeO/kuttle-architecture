@@ -69,6 +69,64 @@ registerView('page-profile', {
         'All changes persist through useUser store to authApi',
         'Requires authentication to access'
     ],
+    sequences: [
+        {
+            title: 'Update Personal Info',
+            description: 'User updates their profile information',
+            diagram: `sequenceDiagram
+    participant U as User
+    participant UPI as UpdatePersonalInformationForm
+    participant S as useUser
+    participant A as authApi
+    participant API as MugmeBro API
+
+    U->>UPI: Edit name/email
+    UPI->>UPI: Validate input
+    U->>UPI: Click "Save"
+    UPI->>S: updateProfile(data)
+    S->>A: PUT /user/profile
+    A->>API: Update profile
+    alt Success
+        API-->>A: Updated user
+        A-->>S: Store user data
+        S-->>UPI: Show success
+        UPI-->>U: Display toast
+    else Validation error
+        API-->>A: Error response
+        A-->>S: Set errors
+        S-->>UPI: Show errors
+        UPI-->>U: Display field errors
+    end`
+        },
+        {
+            title: 'Change Password',
+            description: 'User securely changes their password',
+            diagram: `sequenceDiagram
+    participant U as User
+    participant UPF as UpdatePasswordForm
+    participant S as useUser
+    participant A as authApi
+    participant API as MugmeBro API
+
+    U->>UPF: Enter current + new password
+    UPF->>UPF: Validate match
+    U->>UPF: Click "Update Password"
+    UPF->>S: changePassword(current, new)
+    S->>A: PUT /user/password
+    A->>API: Verify & update
+    alt Success
+        API-->>A: Password updated
+        A-->>S: Clear form
+        S-->>UPF: Show success
+        UPF-->>U: Display confirmation
+    else Wrong password
+        API-->>A: 422 error
+        A-->>S: Set error
+        S-->>UPF: Show error
+        UPF-->>U: "Current password incorrect"
+    end`
+        }
+    ],
     generator: generateDiagram,
     data
 });

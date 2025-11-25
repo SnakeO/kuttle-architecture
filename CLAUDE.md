@@ -21,6 +21,20 @@ This is a modular, registry-based system using the C4 Model with 4 levels:
 - **C3 Components** - Overview of all subsystems (auto-generated from registry)
 - **C4 Code** - Class-level detail for individual services
 
+## Configuration
+
+Edit `js/config.js` to control application behavior:
+
+```javascript
+export const appConfig = {
+    showCodeLevel: true,  // Toggle C4 Code level views (class diagrams)
+};
+```
+
+| Option | Default | Description |
+|--------|---------|-------------|
+| `showCodeLevel` | `true` | Show/hide C4 Code level views. When `false`, service nodes in diagrams won't be clickable and code-level items won't appear in the nav tree. |
+
 ## File Structure
 
 ```
@@ -30,6 +44,7 @@ docs/mugmebro-api/
 ├── CLAUDE.md
 └── js/
     ├── main.js             # Entry point - controls import order
+    ├── config.js           # Global configuration (showCodeLevel, etc.)
     ├── core/
     │   ├── registry.js     # Central registry (views, hierarchy, clickableNodes, subsystems)
     │   ├── state.js        # Global state management
@@ -66,9 +81,12 @@ import { registerView, registerClickableNodes, registerSubsystem } from '../../c
 import { data } from './data.js';
 import { generateDiagram } from './diagram.js';
 import { config } from './config.js';
+import { appConfig } from '../../config.js';
 
-// Import C4 code views (optional)
-import './code/main-service.js';
+// Conditionally import C4 code views based on config
+if (appConfig.showCodeLevel) {
+    await import('./code/main-service.js');
+}
 
 // Register subsystem for nav tree and C3 overview diagram
 registerSubsystem('your-subsystem', 'Display Name', 'web-api-components', true);
@@ -87,10 +105,12 @@ registerView('your-subsystem', {
     data
 });
 
-// Register clickable nodes (service nodeId -> code view ID)
-registerClickableNodes('your-subsystem', {
-    'mainSvc': 'main-service-code'
-});
+// Conditionally register clickable nodes for code drill-down
+if (appConfig.showCodeLevel) {
+    registerClickableNodes('your-subsystem', {
+        'mainSvc': 'main-service-code'
+    });
+}
 ```
 
 **data.js** - Component data:
@@ -278,6 +298,7 @@ The app automatically adds click handlers to matching SVG elements.
 
 | File | Purpose |
 |------|---------|
+| `js/config.js` | Global configuration (showCodeLevel toggle) |
 | `js/main.js` | Import order controls registration sequence |
 | `js/core/registry.js` | Central store for all views and navigation |
 | `js/core/app.js` | Rendering engine, nav tree builder |

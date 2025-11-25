@@ -11,6 +11,7 @@ import {
     buildNavigationStack
 } from './registry.js';
 import { state, setCurrentView, setNavigationStack, clearSelectedNode } from './state.js';
+import { appConfig } from '../config.js';
 
 // ============================================================
 // Navigation
@@ -175,9 +176,10 @@ function updateNavTree() {
 
     // Build subsystem items dynamically
     const subsystemItems = subsystems.map(sub => {
-        const codeViews = Object.keys(registry.views).filter(
-            viewId => registry.hierarchy[viewId] === sub.id
-        );
+        // Only show code views if showCodeLevel is enabled
+        const codeViews = appConfig.showCodeLevel
+            ? Object.keys(registry.views).filter(viewId => registry.hierarchy[viewId] === sub.id)
+            : [];
         const allSubViews = [sub.id, ...codeViews];
         const isExpanded = isInBranch(allSubViews);
 

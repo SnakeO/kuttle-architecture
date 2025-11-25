@@ -6,11 +6,14 @@ import { registerView, registerClickableNodes, registerSubsystem } from '../../c
 import { data } from './data.js';
 import { generateDiagram } from './diagram.js';
 import { config } from './config.js';
+import { appConfig } from '../../config.js';
 
-// Import C4 code views
-import './code/cart-service.js';
-import './code/stripe-service.js';
-import './code/coupon-service.js';
+// Conditionally import C4 code views based on config
+if (appConfig.showCodeLevel) {
+    await import('./code/cart-service.js');
+    await import('./code/stripe-service.js');
+    await import('./code/coupon-service.js');
+}
 
 // Register this subsystem (for nav tree and C3 overview)
 registerSubsystem('shopping-checkout', 'Shopping & Checkout', 'web-api-components', true);
@@ -29,9 +32,11 @@ registerView('shopping-checkout', {
     data
 });
 
-// Register clickable nodes - services drill into code views
-registerClickableNodes('shopping-checkout', {
-    'cartSvc': 'cart-service-code',
-    'stripeSvc': 'stripe-service-code',
-    'couponSvc': 'coupon-service-code'
-});
+// Conditionally register clickable nodes for code drill-down
+if (appConfig.showCodeLevel) {
+    registerClickableNodes('shopping-checkout', {
+        'cartSvc': 'cart-service-code',
+        'stripeSvc': 'stripe-service-code',
+        'couponSvc': 'coupon-service-code'
+    });
+}

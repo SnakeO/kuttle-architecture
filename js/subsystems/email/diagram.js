@@ -2,6 +2,45 @@
 // Email & Notifications Subsystem - Diagram Generator
 // ============================================================
 
+// Define flows with their active nodes and edges for interactive highlighting
+export const flows = {
+    'all': {
+        label: 'All Components',
+        nodes: ['*'],
+        edges: ['*']
+    },
+    'order-confirmation': {
+        label: 'Order Confirmation Email',
+        nodes: ['observer', 'senderSvc', 'created', 'mjmlBase', 'mjmlSvc', 'mjmlApi', 'contentSvc', 'mailQueue', 'smtp'],
+        edges: ['observer->senderSvc', 'senderSvc->created', 'created->mjmlBase', 'created->contentSvc', 'mjmlBase->mjmlSvc', 'mjmlSvc->mjmlApi', 'senderSvc->mailQueue', 'mailQueue->smtp']
+    },
+    'order-shipped': {
+        label: 'Order Shipped Email',
+        nodes: ['observer', 'senderSvc', 'shipped', 'contentSvc', 'mailQueue', 'smtp'],
+        edges: ['observer->senderSvc', 'senderSvc->shipped', 'shipped->contentSvc', 'senderSvc->mailQueue', 'mailQueue->smtp']
+    },
+    'order-cancelled': {
+        label: 'Order Cancelled Email',
+        nodes: ['observer', 'senderSvc', 'cancelled', 'mailQueue', 'smtp'],
+        edges: ['observer->senderSvc', 'senderSvc->cancelled', 'senderSvc->mailQueue', 'mailQueue->smtp']
+    },
+    'template-rendering': {
+        label: 'Template Rendering',
+        nodes: ['mjmlBase', 'mjmlSvc', 'mjmlApi'],
+        edges: ['mjmlBase->mjmlSvc', 'mjmlSvc->mjmlApi']
+    },
+    'newsletter': {
+        label: 'Newsletter',
+        nodes: ['newsletterSvc', 'mailerlite'],
+        edges: ['newsletterSvc->mailerlite']
+    },
+    'failed-alerts': {
+        label: 'Failed Job Alerts',
+        nodes: ['slackNotif', 'slack'],
+        edges: ['slackNotif->slack']
+    }
+};
+
 export function generateDiagram() {
     return `graph TB
     subgraph "Triggers"

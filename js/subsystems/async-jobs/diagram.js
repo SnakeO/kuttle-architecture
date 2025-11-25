@@ -2,6 +2,45 @@
 // Async Jobs Subsystem - Diagram Generator
 // ============================================================
 
+// Define flows with their active nodes and edges for interactive highlighting
+export const flows = {
+    'all': {
+        label: 'All Components',
+        nodes: ['*'],
+        edges: ['*']
+    },
+    'product-generation': {
+        label: 'Product Generation',
+        nodes: ['finishProducing', 'redis', 'dalle'],
+        edges: ['finishProducing->redis', 'finishProducing->dalle']
+    },
+    'description-gen': {
+        label: 'Description Generation',
+        nodes: ['generateDesc', 'redis', 'chat'],
+        edges: ['generateDesc->redis', 'generateDesc->chat']
+    },
+    'image-upscale': {
+        label: 'Image Upscaling',
+        nodes: ['upscaleImage', 'redis', 'clipdrop'],
+        edges: ['upscaleImage->redis', 'upscaleImage->clipdrop']
+    },
+    'order-sync': {
+        label: 'Order Synchronization',
+        nodes: ['syncAllOrders', 'syncOrder', 'printful', 'redis'],
+        edges: ['syncAllOrders->syncOrder', 'syncOrder->redis', 'syncOrder->printful']
+    },
+    'order-processing': {
+        label: 'Order Processing',
+        nodes: ['finishOrder', 'thankYou', 'upscaleImage'],
+        edges: ['finishOrder->thankYou', 'finishOrder->upscaleImage']
+    },
+    'audit': {
+        label: 'System Audit',
+        nodes: ['auditOrders', 'auditProducts', 'slack'],
+        edges: ['auditOrders->slack', 'auditProducts->slack']
+    }
+};
+
 export function generateDiagram() {
     return `graph TB
     subgraph "Queue Infrastructure"

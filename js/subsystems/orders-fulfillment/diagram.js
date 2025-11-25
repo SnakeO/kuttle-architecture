@@ -2,6 +2,40 @@
 // Orders & Fulfillment Subsystem - Diagram Generator
 // ============================================================
 
+// Define flows with their active nodes and edges for interactive highlighting
+export const flows = {
+    'all': {
+        label: 'All Components',
+        nodes: ['*'],
+        edges: ['*']
+    },
+    'place-order': {
+        label: 'Place Order',
+        nodes: ['cartOrderCtrl', 'orderSvc', 'printfulSvc', 'printfulClient', 'printful', 'order', 'printfulOrder'],
+        edges: ['cartOrderCtrl->orderSvc', 'orderSvc->printfulSvc', 'printfulSvc->printfulClient', 'printfulClient->printful', 'orderSvc->order', 'printfulSvc->printfulOrder']
+    },
+    'confirmation': {
+        label: 'Order Confirmation',
+        nodes: ['stripeCtrl', 'orderSvc', 'order', 'mailObs'],
+        edges: ['stripeCtrl->orderSvc', 'orderSvc->order', 'mailObs->order']
+    },
+    'post-payment': {
+        label: 'Post-Payment Processing',
+        nodes: ['orderSvc', 'finishJob', 'thankYouJob', 'openai'],
+        edges: ['orderSvc->finishJob', 'finishJob->thankYouJob', 'thankYouJob->openai']
+    },
+    'status-sync': {
+        label: 'Status Sync',
+        nodes: ['orderCtrl', 'syncJob', 'statusObs', 'order'],
+        edges: ['orderCtrl->syncJob', 'statusObs->order']
+    },
+    'refund': {
+        label: 'Order Refund',
+        nodes: ['orderCtrl', 'stripe'],
+        edges: ['orderCtrl->stripe']
+    }
+};
+
 export function generateDiagram() {
     return `graph TB
     subgraph "Controllers"

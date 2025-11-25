@@ -2,6 +2,35 @@
 // Shopping & Checkout Subsystem - Diagram Generator
 // ============================================================
 
+// Define flows with their active nodes and edges for interactive highlighting
+export const flows = {
+    'all': {
+        label: 'All Components',
+        nodes: ['*'],
+        edges: ['*']
+    },
+    'add-to-cart': {
+        label: 'Add to Cart',
+        nodes: ['itemCtrl', 'cartSvc', 'cart', 'cartItem'],
+        edges: ['itemCtrl->cartSvc', 'cartSvc->cart', 'cartSvc->cartItem']
+    },
+    'apply-discounts': {
+        label: 'Apply Discounts',
+        nodes: ['cartCtrl', 'cartSvc', 'couponSvc'],
+        edges: ['cartCtrl->cartSvc', 'cartSvc->couponSvc']
+    },
+    'shipping-rates': {
+        label: 'Get Shipping Rates',
+        nodes: ['cartCtrl', 'cartSvc', 'printfulSvc', 'printful'],
+        edges: ['cartCtrl->cartSvc', 'cartSvc->printfulSvc', 'printfulSvc->printful']
+    },
+    'checkout': {
+        label: 'Checkout & Payment',
+        nodes: ['checkoutCtrl', 'cartSvc', 'stripeSvc', 'stripe'],
+        edges: ['checkoutCtrl->cartSvc', 'cartSvc->stripeSvc', 'stripeSvc->stripe']
+    }
+};
+
 export function generateDiagram() {
     return `graph TB
     subgraph "Controllers"

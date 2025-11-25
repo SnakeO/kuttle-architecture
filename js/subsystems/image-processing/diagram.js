@@ -2,6 +2,35 @@
 // Image Processing Subsystem - Diagram Generator
 // ============================================================
 
+// Define flows with their active nodes and edges for interactive highlighting
+export const flows = {
+    'all': {
+        label: 'All Components',
+        nodes: ['*'],
+        edges: ['*']
+    },
+    'generate-image': {
+        label: 'AI Image Generation',
+        nodes: ['imageSvc', 'dalle', 's3', 'imagekit'],
+        edges: ['imageSvc->dalle', 'imageSvc->s3', 'imageSvc->imagekit']
+    },
+    'product-image': {
+        label: 'Product Image Creation',
+        nodes: ['prodImgSvc', 'imageSvc', 's3'],
+        edges: ['prodImgSvc->imageSvc', 'imageSvc->s3']
+    },
+    'variant-image': {
+        label: 'Variant Image Building',
+        nodes: ['variantImgSvc', 'imageSvc', 'prodImgSvc'],
+        edges: ['variantImgSvc->imageSvc', 'variantImgSvc->prodImgSvc']
+    },
+    'upscale': {
+        label: 'Image Upscaling',
+        nodes: ['upscaleJob', 'upscaleSvc', 'clipdrop'],
+        edges: ['upscaleJob->upscaleSvc', 'upscaleSvc->clipdrop']
+    }
+};
+
 export function generateDiagram() {
     return `graph TB
     subgraph "Core Services"

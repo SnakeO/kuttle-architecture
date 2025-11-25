@@ -2,6 +2,30 @@
 // Search & Discovery Subsystem - Diagram Generator
 // ============================================================
 
+// Define flows with their active nodes and edges for interactive highlighting
+export const flows = {
+    'all': {
+        label: 'All Components',
+        nodes: ['*'],
+        edges: ['*']
+    },
+    'search-query': {
+        label: 'Search Query',
+        nodes: ['repo', 'product', 'scout'],
+        edges: ['repo->product', 'product->scout']
+    },
+    'indexing': {
+        label: 'Search Indexing',
+        nodes: ['product', 'scout', 'scoutQueue', 'algolia'],
+        edges: ['product->scout', 'scout->scoutQueue', 'scoutQueue->algolia']
+    },
+    'data-transform': {
+        label: 'Data Transformation',
+        nodes: ['product', 'algolia'],
+        edges: ['product->algolia']
+    }
+};
+
 export function generateDiagram() {
     return `graph TB
     subgraph "Repository Layer"

@@ -2,6 +2,30 @@
 // Broadcasting Subsystem - Diagram Generator
 // ============================================================
 
+// Define flows with their active nodes and edges for interactive highlighting
+export const flows = {
+    'all': {
+        label: 'All Components',
+        nodes: ['*'],
+        edges: ['*']
+    },
+    'sync-broadcast': {
+        label: 'Synchronous Broadcast',
+        nodes: ['producedProduct', 'broadcastModel', 'baseObs', 'dispatchSvc', 'syncEvent', 'pusher'],
+        edges: ['producedProduct->broadcastModel', 'broadcastModel->baseObs', 'baseObs->dispatchSvc', 'dispatchSvc->syncEvent', 'syncEvent->pusher']
+    },
+    'async-broadcast': {
+        label: 'Asynchronous Broadcast',
+        nodes: ['producedProduct', 'broadcastModel', 'baseObs', 'dispatchSvc', 'asyncEvent', 'pusher'],
+        edges: ['producedProduct->broadcastModel', 'broadcastModel->baseObs', 'baseObs->dispatchSvc', 'dispatchSvc->asyncEvent', 'asyncEvent->pusher']
+    },
+    'observer-setup': {
+        label: 'Observer Registration',
+        nodes: ['broadcastModel', 'baseObs', 'productObs'],
+        edges: ['broadcastModel->baseObs', 'productObs->baseObs']
+    }
+};
+
 export function generateDiagram() {
     return `graph TB
     subgraph "Models"

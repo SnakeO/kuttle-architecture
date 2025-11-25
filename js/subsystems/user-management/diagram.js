@@ -2,6 +2,40 @@
 // User Management Subsystem - Diagram Generator
 // ============================================================
 
+// Define flows with their active nodes and edges for interactive highlighting
+export const flows = {
+    'all': {
+        label: 'All Components',
+        nodes: ['*'],
+        edges: ['*']
+    },
+    'register': {
+        label: 'User Registration',
+        nodes: ['registerCtrl', 'user'],
+        edges: ['registerCtrl->user']
+    },
+    'login': {
+        label: 'Login & Authentication',
+        nodes: ['loginCtrl', 'authSvc', 'user', 'sanctum', 'fortify'],
+        edges: ['loginCtrl->authSvc', 'authSvc->user', 'authSvc->sanctum', 'loginCtrl->fortify']
+    },
+    'guest-migration': {
+        label: 'Guest to User Migration',
+        nodes: ['guestCtrl', 'authSvc', 'guestSvc', 'user'],
+        edges: ['guestCtrl->authSvc', 'authSvc->guestSvc', 'guestSvc->user']
+    },
+    'profile-update': {
+        label: 'Profile Update',
+        nodes: ['userCtrl', 'user', 'userPolicy'],
+        edges: ['userCtrl->user', 'userCtrl->userPolicy']
+    },
+    'auth-middleware': {
+        label: 'Auth Middleware',
+        nodes: ['authMw', 'sanctum'],
+        edges: ['authMw->sanctum']
+    }
+};
+
 export function generateDiagram() {
     return `graph TB
     subgraph "Auth Controllers"

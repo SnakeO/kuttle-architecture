@@ -4,7 +4,7 @@
 
 import { registerView, registerClickableNodes, registerSubsystem } from '../../core/registry.js';
 import { data } from './data.js';
-import { generateDiagram } from './diagram.js';
+import { generateDiagram, flows } from './diagram.js';
 import { config } from './config.js';
 import { appConfig } from '../../config.js';
 
@@ -25,6 +25,7 @@ registerView('broadcasting', {
     description: config.description,
     keyInsights: config.keyInsights,
     sequences: config.sequences,
+    flows: flows,
     generator: generateDiagram,
     data
 });

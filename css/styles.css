@@ -245,12 +245,14 @@ header {
     border: 1px solid var(--border-color);
     min-height: 400px;
     padding: 24px;
+    overflow: auto;  /* Allow scrolling when zoomed */
 }
 
 .mermaid {
     width: 100%;
     display: flex;
     justify-content: center;
+    padding-top: 60px;  /* Space for flow selector overlay */
 }
 
 .mermaid svg {
@@ -682,6 +684,58 @@ header {
 .layout-btn svg {
     width: 16px;
     height: 16px;
+}
+
+/* Zoom Controls - inline with layout toggle */
+.zoom-controls {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-left: 12px;
+    padding-left: 12px;
+    border-left: 1px solid var(--border-color);
+}
+
+.zoom-btn {
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    padding: 6px 8px;
+    cursor: pointer;
+    color: var(--text-secondary);
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.zoom-btn:hover {
+    background: var(--bg-hover);
+    color: var(--text-primary);
+}
+
+.zoom-btn:active {
+    background: var(--color-service);
+    color: #fff;
+}
+
+.zoom-btn svg {
+    width: 14px;
+    height: 14px;
+}
+
+.zoom-level {
+    font-size: 12px;
+    color: var(--text-secondary);
+    min-width: 40px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Mermaid zoom transform */
+#mermaid-diagram {
+    transform-origin: center top;
+    transition: transform 0.15s ease-out;
 }
 
 /* Dimmed state for inactive nodes/edges */

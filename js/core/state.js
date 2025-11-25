@@ -6,7 +6,8 @@ export const state = {
     currentView: 'system-context',
     navigationStack: [],
     selectedNode: null,
-    layoutDirection: 'TB'  // TB (top-bottom) or LR (left-right)
+    layoutDirection: 'TB',  // TB (top-bottom) or LR (left-right)
+    zoomLevel: 1  // 1 = 100%, 0.5 = 50%, 2 = 200%
 };
 
 /**

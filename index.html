@@ -99,6 +99,26 @@
                             </svg>
                         </button>
                     </div>
+                    <div class="zoom-controls" id="zoom-controls">
+                        <button class="zoom-btn" id="zoom-out" title="Zoom out">
+                            <svg viewBox="0 0 16 16" fill="currentColor">
+                                <rect x="3" y="7" width="10" height="2" rx="1"/>
+                            </svg>
+                        </button>
+                        <span class="zoom-level" id="zoom-level">100%</span>
+                        <button class="zoom-btn" id="zoom-in" title="Zoom in">
+                            <svg viewBox="0 0 16 16" fill="currentColor">
+                                <rect x="3" y="7" width="10" height="2" rx="1"/>
+                                <rect x="7" y="3" width="2" height="10" rx="1"/>
+                            </svg>
+                        </button>
+                        <button class="zoom-btn" id="zoom-reset" title="Reset zoom">
+                            <svg viewBox="0 0 16 16" fill="currentColor">
+                                <circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.5"/>
+                                <circle cx="8" cy="8" r="2"/>
+                            </svg>
+                        </button>
+                    </div>
                 </div>
                 <div class="mermaid" id="mermaid-diagram"></div>
             </div>

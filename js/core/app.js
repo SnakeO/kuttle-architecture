@@ -248,6 +248,38 @@ function setupLayoutToggle() {
     });
 }
 
+function setupZoomControls() {
+    const zoomIn = document.getElementById('zoom-in');
+    const zoomOut = document.getElementById('zoom-out');
+    const zoomReset = document.getElementById('zoom-reset');
+    const zoomLevelDisplay = document.getElementById('zoom-level');
+    const diagram = document.getElementById('mermaid-diagram');
+
+    const ZOOM_STEP = 0.25;
+    const MIN_ZOOM = 0.25;
+    const MAX_ZOOM = 3;
+
+    function updateZoom() {
+        diagram.style.transform = `scale(${state.zoomLevel})`;
+        zoomLevelDisplay.textContent = Math.round(state.zoomLevel * 100) + '%';
+    }
+
+    zoomIn.addEventListener('click', () => {
+        state.zoomLevel = Math.min(MAX_ZOOM, state.zoomLevel + ZOOM_STEP);
+        updateZoom();
+    });
+
+    zoomOut.addEventListener('click', () => {
+        state.zoomLevel = Math.max(MIN_ZOOM, state.zoomLevel - ZOOM_STEP);
+        updateZoom();
+    });
+
+    zoomReset.addEventListener('click', () => {
+        state.zoomLevel = 1;
+        updateZoom();
+    });
+}
+
 // ============================================================
 // Rendering
 // ============================================================
@@ -386,6 +418,11 @@ async function renderView() {
 
         // Render flow selector if this view has flows defined
         renderFlowSelector(config);
+
+        // Reset zoom level for new view
+        state.zoomLevel = 1;
+        container.style.transform = 'scale(1)';
+        document.getElementById('zoom-level').textContent = '100%';
     } catch (e) {
         console.error('Mermaid render error:', e);
         container.innerHTML = `<pre style="color: var(--color-api)">Error rendering diagram: ${e.message}</pre>`;
@@ -597,6 +634,9 @@ export function initApp() {
 
     // Setup layout toggle
     setupLayoutToggle();
+
+    // Setup zoom controls
+    setupZoomControls();
 
     // Initial render
     window.navigateTo('system-context');

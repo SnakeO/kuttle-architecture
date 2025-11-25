@@ -82,7 +82,7 @@ async function renderSequences(config) {
             diagramContainer.className = 'sequence-diagram';
 
             try {
-                const { svg } = await mermaid.render('seq-svg-' + Date.now() + '-' + Math.random(), seq.diagram);
+                const { svg } = await mermaid.render('seq-svg-' + Date.now() + '-' + Math.random().toString(36).slice(2, 9), seq.diagram);
                 diagramContainer.innerHTML = svg;
             } catch (e) {
                 console.error('Sequence render error:', e);

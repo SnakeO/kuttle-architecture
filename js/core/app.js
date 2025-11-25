@@ -78,14 +78,30 @@ function getEdgeElements(container, logDiscovery = false) {
     return [];
 }
 
-function applyFlowHighlight(flows, selectedFlow, allEdgesData) {
+function parseEdgesFromSvg(container) {
+    const edgeElements = getEdgeElements(container);
+    const edges = [];
+
+    edgeElements.forEach(edge => {
+        // Try to parse edge ID patterns
+        // Mermaid uses patterns like: L-nodeA-nodeB-0 or L_nodeA_nodeB_0
+        const id = edge.id || '';
+
+        // Pattern: L-from-to-index or L_from_to_index
+        const match = id.match(/^L[-_](\w+)[-_](\w+)[-_]\d+$/);
+        if (match) {
+            edges.push({ from: match[1], to: match[2], element: edge });
+        }
+    });
+
+    return edges;
+}
+
+function applyFlowHighlight(flows, selectedFlow) {
     const container = document.getElementById('mermaid-diagram');
     const flow = flows[selectedFlow];
 
     if (!flow) return;
-
-    // Get all edge elements using helper
-    const edgeElements = getEdgeElements(container);
 
     if (selectedFlow === 'all' || flow.nodes.includes('*')) {
         // Remove all dimming and highlighting
@@ -113,57 +129,50 @@ function applyFlowHighlight(flows, selectedFlow, allEdgesData) {
         }
     });
 
-    // Apply highlighting to edges
-    // Mermaid renders edges in order, so edgeElements[i] corresponds to allEdgesData[i]
-    edgeElements.forEach((edge, index) => {
-        if (allEdgesData && index < allEdgesData.length) {
-            const edgeDef = allEdgesData[index];
-            const edgeKey = `${edgeDef.from}->${edgeDef.to}`;
+    // Apply highlighting to edges using auto-detected edge data
+    const parsedEdges = parseEdgesFromSvg(container);
+    parsedEdges.forEach(edge => {
+        const edgeKey = `${edge.from}->${edge.to}`;
 
-            if (flow.edges.includes(edgeKey)) {
-                edge.classList.remove('edge-dimmed');
-                edge.classList.add('edge-active');
-            } else {
-                edge.classList.add('edge-dimmed');
-                edge.classList.remove('edge-active');
-            }
+        if (flow.edges && flow.edges.includes(edgeKey)) {
+            edge.element.classList.remove('edge-dimmed');
+            edge.element.classList.add('edge-active');
         } else {
-            // No edge data, just dim it
-            edge.classList.add('edge-dimmed');
+            edge.element.classList.add('edge-dimmed');
+            edge.element.classList.remove('edge-active');
+        }
+    });
+
+    // Also dim any edges not parsed (fallback)
+    const edgeElements = getEdgeElements(container);
+    const parsedIds = new Set(parsedEdges.map(e => e.element.id || e.element));
+    edgeElements.forEach(el => {
+        if (!parsedIds.has(el.id || el) && !el.classList.contains('edge-active')) {
+            el.classList.add('edge-dimmed');
         }
     });
 }
 
-function setupNodeHoverHighlight(allEdgesData) {
+function setupNodeHoverHighlight() {
     const container = document.getElementById('mermaid-diagram');
     const allNodes = container.querySelectorAll('g[id*="flowchart-"]');
 
-    console.log('Setting up hover for', allNodes.length, 'nodes with', allEdgesData?.length || 0, 'edge definitions');
+    // Auto-detect edges from SVG structure
+    const parsedEdges = parseEdgesFromSvg(container);
 
-    // Debug: Log edge elements found using helper (with discovery logging)
-    const initialEdgeElements = getEdgeElements(container, true);
-    console.log('Found', initialEdgeElements.length, 'edge elements in DOM');
+    console.log('Setting up hover for', allNodes.length, 'nodes with', parsedEdges.length, 'auto-detected edges');
 
     allNodes.forEach(node => {
         const nodeId = extractNodeId(node.id);
 
         node.addEventListener('mouseenter', () => {
-            // Query edges fresh each time using helper
-            const edgeElements = getEdgeElements(container);
-
             let matchCount = 0;
-            edgeElements.forEach((edge, index) => {
-                if (allEdgesData && index < allEdgesData.length) {
-                    const edgeDef = allEdgesData[index];
-                    if (edgeDef.from === nodeId || edgeDef.to === nodeId) {
-                        edge.classList.add('edge-hover');
-                        matchCount++;
-                    }
+            parsedEdges.forEach(edge => {
+                if (edge.from === nodeId || edge.to === nodeId) {
+                    edge.element.classList.add('edge-hover');
+                    matchCount++;
                 }
             });
-            if (matchCount > 0) {
-                console.log('Highlighted', matchCount, 'edges for node:', nodeId);
-            }
         });
 
         node.addEventListener('mouseleave', () => {
@@ -188,13 +197,8 @@ function renderFlowSelector(config) {
         // Show selector
         selectorContainer.style.display = 'flex';
 
-        // Set up hover highlighting
-        if (config.allEdges) {
-            setupNodeHoverHighlight(config.allEdges);
-        }
-
-        // Add change handler
-        dropdown.onchange = () => applyFlowHighlight(config.flows, dropdown.value, config.allEdges || []);
+        // Add change handler for flow highlighting
+        dropdown.onchange = () => applyFlowHighlight(config.flows, dropdown.value);
     } else {
         selectorContainer.style.display = 'none';
     }
@@ -337,6 +341,9 @@ async function renderView() {
                 );
             }
         });
+
+        // Set up global hover highlighting for all diagrams
+        setupNodeHoverHighlight();
 
         // Render flow selector if this view has flows defined
         renderFlowSelector(config);

@@ -52,26 +52,6 @@ export const flows = {
     }
 };
 
-// Define ALL edges in the diagram (in order they appear) for hover highlighting
-// This must match the order of edges in generateDiagram()
-export const allEdges = [
-    { from: 'makeCtrl', to: 'makeProdSvc' },
-    { from: 'prodCtrl', to: 'prodProdSvc' },
-    { from: 'makeProdSvc', to: 'makeBuildSvc' },
-    { from: 'makeProdSvc', to: 'assetGenSvc' },
-    { from: 'makeProdSvc', to: 'finishProdJob' },
-    { from: 'makeProdSvc', to: 'genDescJob' },
-    { from: 'makeBuildSvc', to: 'assetGenSvc' },
-    { from: 'makeBuildSvc', to: 'finishBuildJob' },
-    { from: 'makeProdSvc', to: 'producedProd' },
-    { from: 'makeBuildSvc', to: 'builtVariant' },
-    { from: 'makeBuildSvc', to: 'builtBase' },
-    { from: 'makeBuildSvc', to: 'mockup' },
-    { from: 'assetGenSvc', to: 'openai' },
-    { from: 'assetGenSvc', to: 'printful' },
-    { from: 'assetGenSvc', to: 's3' }
-];
-
 export function generateDiagram() {
     return `graph TB
     subgraph "Controllers"

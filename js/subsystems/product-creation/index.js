@@ -4,7 +4,7 @@
 
 import { registerView, registerClickableNodes, registerSubsystem } from '../../core/registry.js';
 import { data } from './data.js';
-import { generateDiagram, flows, allEdges } from './diagram.js';
+import { generateDiagram, flows } from './diagram.js';
 import { config } from './config.js';
 import { appConfig } from '../../config.js';
 
@@ -29,7 +29,6 @@ registerView('product-creation', {
     erTitle: config.erTitle,
     sequences: config.sequences,
     flows: flows,
-    allEdges: allEdges,
     generator: generateDiagram,
     data
 });

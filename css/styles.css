@@ -235,7 +235,7 @@ header {
 }
 
 .diagram-container {
-    flex: 1;
+    flex: 0 0 auto;
     display: flex;
     align-items: flex-start;
     justify-content: center;
@@ -243,9 +243,7 @@ header {
     border-radius: 12px;
     border: 1px solid var(--border-color);
     min-height: 400px;
-    max-height: calc(100vh - 250px);
     padding: 24px;
-    overflow: auto;
 }
 
 .mermaid {

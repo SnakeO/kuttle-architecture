@@ -1,0 +1,1730 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MugmeBro API - C4 Architecture Documentation</title>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+    <style>
+        :root {
+            /* Dark theme - GitHub inspired */
+            --bg-primary: #0d1117;
+            --bg-secondary: #161b22;
+            --bg-tertiary: #21262d;
+            --bg-hover: #30363d;
+            --border-color: #30363d;
+            --text-primary: #e6edf3;
+            --text-secondary: #8b949e;
+            --text-muted: #6e7681;
+
+            /* Accent colors by type */
+            --color-person: #56d4dd;
+            --color-system: #3fb950;
+            --color-external: #8b949e;
+            --color-service: #3fb950;
+            --color-database: #bc8cff;
+            --color-queue: #f0883e;
+            --color-api: #ff7b72;
+            --color-model: #79c0ff;
+            --color-controller: #e3b341;
+
+            /* Layout */
+            --sidebar-width: 280px;
+            --header-height: 60px;
+            --detail-panel-width: 350px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow: hidden;
+            height: 100vh;
+        }
+
+        /* Header */
+        header {
+            height: var(--header-height);
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            padding: 0 24px;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, var(--color-service), var(--color-external));
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+        }
+
+        /* Breadcrumb */
+        .breadcrumb {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-left: 32px;
+            font-size: 14px;
+        }
+
+        .breadcrumb-item {
+            color: var(--text-secondary);
+            cursor: pointer;
+            padding: 4px 8px;
+            border-radius: 4px;
+            transition: all 0.2s;
+        }
+
+        .breadcrumb-item:hover {
+            background: var(--bg-hover);
+            color: var(--text-primary);
+        }
+
+        .breadcrumb-item.active {
+            color: var(--text-primary);
+            background: var(--bg-tertiary);
+        }
+
+        .breadcrumb-separator {
+            color: var(--text-muted);
+        }
+
+        /* Main layout */
+        .app-container {
+            display: flex;
+            height: calc(100vh - var(--header-height));
+            margin-top: var(--header-height);
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: var(--bg-secondary);
+            border-right: 1px solid var(--border-color);
+            overflow-y: auto;
+            flex-shrink: 0;
+        }
+
+        .sidebar-section {
+            padding: 16px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .sidebar-title {
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            color: var(--text-secondary);
+            margin-bottom: 12px;
+            letter-spacing: 0.5px;
+        }
+
+        .nav-tree {
+            list-style: none;
+        }
+
+        .nav-item {
+            margin: 2px 0;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            border-radius: 6px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .nav-link:hover {
+            background: var(--bg-hover);
+            color: var(--text-primary);
+        }
+
+        .nav-link.active {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+        }
+
+        .nav-link .icon {
+            width: 16px;
+            height: 16px;
+            border-radius: 4px;
+            flex-shrink: 0;
+        }
+
+        .nav-link .icon.c1 { background: var(--color-external); }
+        .nav-link .icon.c2 { background: var(--color-service); }
+        .nav-link .icon.c3 { background: var(--color-controller); }
+        .nav-link .icon.c4 { background: var(--color-model); }
+
+        .nav-children {
+            list-style: none;
+            margin-left: 24px;
+            display: none;
+        }
+
+        .nav-item.expanded > .nav-children {
+            display: block;
+        }
+
+        .nav-toggle {
+            margin-left: auto;
+            color: var(--text-muted);
+            transition: transform 0.2s;
+        }
+
+        .nav-item.expanded > .nav-link .nav-toggle {
+            transform: rotate(90deg);
+        }
+
+        /* Main diagram area */
+        .main-content {
+            flex: 1;
+            overflow: auto;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .diagram-header {
+            margin-bottom: 24px;
+        }
+
+        .diagram-title {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .diagram-description {
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        .diagram-level {
+            display: inline-block;
+            padding: 4px 12px;
+            background: var(--bg-tertiary);
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+            margin-bottom: 12px;
+        }
+
+        .diagram-container {
+            flex: 1;
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            min-height: 400px;
+            max-height: calc(100vh - 250px);
+            padding: 24px;
+            overflow: auto;
+        }
+
+        .mermaid {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+        }
+
+        .mermaid svg {
+            max-width: 100%;
+            height: auto;
+        }
+
+        /* Non-clickable nodes have default cursor */
+        .mermaid g[id*="flowchart-"],
+        .mermaid g.node {
+            cursor: default;
+        }
+
+        /* Clickable node hover effects */
+        .clickable-node {
+            cursor: pointer !important;
+            transition: filter 0.2s ease, transform 0.2s ease;
+        }
+
+        .clickable-node:hover {
+            filter: brightness(1.3);
+        }
+
+        .clickable-node:hover rect,
+        .clickable-node:hover polygon,
+        .clickable-node:hover circle {
+            stroke-width: 3px;
+        }
+
+        /* Key Insights Section */
+        .key-insights {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 16px 20px;
+            margin-bottom: 20px;
+        }
+
+        .key-insights h3 {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin: 0 0 12px 0;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .insights-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 8px 24px;
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .insights-grid li {
+            position: relative;
+            padding-left: 16px;
+            font-size: 13px;
+            color: var(--text-primary);
+            line-height: 1.5;
+        }
+
+        .insights-grid li::before {
+            content: "•";
+            position: absolute;
+            left: 0;
+            color: var(--color-system);
+            font-weight: bold;
+        }
+
+        /* ER Diagram Section */
+        .er-section {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .er-section h3 {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin: 0 0 16px 0;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .er-container {
+            display: flex;
+            justify-content: center;
+            overflow: auto;
+        }
+
+        /* Sequences Section */
+        .sequences-section {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .sequences-section > h3 {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin: 0 0 16px 0;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .sequence-item {
+            margin-bottom: 24px;
+            padding-bottom: 24px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .sequence-item:last-child {
+            margin-bottom: 0;
+            padding-bottom: 0;
+            border-bottom: none;
+        }
+
+        .sequence-item h4 {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin: 0 0 6px 0;
+        }
+
+        .sequence-item p {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin: 0 0 12px 0;
+        }
+
+        .sequence-diagram {
+            display: flex;
+            justify-content: center;
+            overflow: auto;
+            background: var(--bg-tertiary);
+            border-radius: 6px;
+            padding: 16px;
+        }
+
+        /* Detail panel */
+        .detail-panel {
+            width: 0;
+            background: var(--bg-secondary);
+            border-left: 1px solid var(--border-color);
+            overflow-y: auto;
+            transition: width 0.3s ease;
+            flex-shrink: 0;
+        }
+
+        .detail-panel.open {
+            width: var(--detail-panel-width);
+        }
+
+        .detail-header {
+            padding: 20px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .detail-title {
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .detail-close {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-size: 20px;
+            padding: 4px;
+            border-radius: 4px;
+        }
+
+        .detail-close:hover {
+            background: var(--bg-hover);
+            color: var(--text-primary);
+        }
+
+        .detail-content {
+            padding: 20px;
+        }
+
+        .detail-section {
+            margin-bottom: 20px;
+        }
+
+        .detail-section-title {
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+            letter-spacing: 0.5px;
+        }
+
+        .detail-text {
+            font-size: 14px;
+            color: var(--text-primary);
+        }
+
+        .detail-tag {
+            display: inline-block;
+            padding: 4px 10px;
+            background: var(--bg-tertiary);
+            border-radius: 4px;
+            font-size: 12px;
+            font-family: monospace;
+            color: var(--color-service);
+        }
+
+        .detail-file-path {
+            font-family: monospace;
+            font-size: 13px;
+            color: var(--color-external);
+            word-break: break-all;
+        }
+
+        .detail-method {
+            padding: 8px 12px;
+            background: var(--bg-tertiary);
+            border-radius: 6px;
+            font-family: monospace;
+            font-size: 12px;
+            margin-bottom: 8px;
+            border-left: 3px solid var(--color-service);
+        }
+
+        .detail-method-name {
+            color: var(--color-controller);
+        }
+
+        .detail-method-params {
+            color: var(--text-secondary);
+        }
+
+        .detail-method-return {
+            color: var(--color-model);
+        }
+
+        /* Legend */
+        .legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            padding: 16px;
+            background: var(--bg-secondary);
+            border-radius: 8px;
+            margin-top: 16px;
+            border: 1px solid var(--border-color);
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .legend-color {
+            width: 12px;
+            height: 12px;
+            border-radius: 3px;
+        }
+
+        /* Keyboard hint */
+        .keyboard-hint {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 12px 16px;
+            font-size: 12px;
+            color: var(--text-secondary);
+            display: flex;
+            gap: 16px;
+        }
+
+        .keyboard-hint kbd {
+            display: inline-block;
+            padding: 2px 6px;
+            background: var(--bg-tertiary);
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 11px;
+            border: 1px solid var(--border-color);
+        }
+
+        /* Transitions */
+        .fade-enter {
+            opacity: 0;
+            transform: scale(0.95);
+        }
+
+        .fade-enter-active {
+            opacity: 1;
+            transform: scale(1);
+            transition: opacity 0.3s, transform 0.3s;
+        }
+
+        /* Mermaid node styling */
+        .mermaid .node rect,
+        .mermaid .node circle,
+        .mermaid .node ellipse,
+        .mermaid .node polygon,
+        .mermaid .node path {
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .mermaid .node:hover rect,
+        .mermaid .node:hover circle,
+        .mermaid .node:hover ellipse,
+        .mermaid .node:hover polygon {
+            filter: brightness(1.2);
+        }
+
+        /* Subsystem placeholder badge */
+        .placeholder-badge {
+            display: inline-block;
+            padding: 2px 6px;
+            background: var(--bg-tertiary);
+            border-radius: 4px;
+            font-size: 10px;
+            color: var(--text-muted);
+            margin-left: 8px;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo">
+            <div class="logo-icon">C4</div>
+            <span>MugmeBro API Architecture</span>
+        </div>
+        <nav class="breadcrumb" id="breadcrumb"></nav>
+    </header>
+
+    <div class="app-container">
+        <aside class="sidebar">
+            <div class="sidebar-section">
+                <div class="sidebar-title">C4 Model Levels</div>
+                <ul class="nav-tree" id="nav-tree"></ul>
+            </div>
+            <div class="sidebar-section">
+                <div class="sidebar-title">Quick Reference</div>
+                <div class="legend">
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: var(--color-person)"></div>
+                        <span>Person/Actor</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: var(--color-system)"></div>
+                        <span>System</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: var(--color-external)"></div>
+                        <span>External</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: var(--color-controller)"></div>
+                        <span>Controller</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: var(--color-service)"></div>
+                        <span>Service</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: var(--color-database)"></div>
+                        <span>Database</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: var(--color-queue)"></div>
+                        <span>Queue/Async</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: var(--color-model)"></div>
+                        <span>Model</span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <div class="diagram-header">
+                <div class="diagram-level" id="diagram-level">Level 1</div>
+                <h1 class="diagram-title" id="diagram-title">System Context</h1>
+                <p class="diagram-description" id="diagram-description">
+                    High-level view of the MugmeBro API system and its external dependencies.
+                </p>
+            </div>
+
+            <!-- Key Insights Section -->
+            <div class="key-insights" id="key-insights" style="display: none;">
+                <h3>Key Insights</h3>
+                <ul class="insights-grid" id="insights-list"></ul>
+            </div>
+
+            <div class="diagram-container">
+                <div class="mermaid" id="mermaid-diagram"></div>
+            </div>
+
+            <!-- ER Diagram Section -->
+            <div class="er-section" id="er-section" style="display: none;">
+                <h3 id="er-title">Data Model</h3>
+                <div class="er-container">
+                    <div class="mermaid" id="er-diagram"></div>
+                </div>
+            </div>
+
+            <!-- Important Sequences Section -->
+            <div class="sequences-section" id="sequences-section" style="display: none;">
+                <h3>Important Sequences</h3>
+                <div id="sequences-list"></div>
+            </div>
+        </main>
+
+        <aside class="detail-panel" id="detail-panel">
+            <div class="detail-header">
+                <span class="detail-title" id="detail-title">Component Details</span>
+                <button class="detail-close" onclick="closeDetailPanel()">&times;</button>
+            </div>
+            <div class="detail-content" id="detail-content"></div>
+        </aside>
+    </div>
+
+    <div class="keyboard-hint">
+        <span><kbd>Esc</kbd> Go up</span>
+        <span><kbd>Click</kbd> Drill down</span>
+    </div>
+
+    <script>
+        // ============================================================
+        // C4 Architecture Data
+        // ============================================================
+        const C4_DATA = {
+            metadata: {
+                title: "MugmeBro E-Commerce API",
+                version: "1.0.0",
+                lastUpdated: "2024",
+                technology: "Laravel 10 / PHP 8.2"
+            },
+
+            // Level 1: System Context
+            systemContext: {
+                id: 'system-context',
+                level: 1,
+                title: 'System Context',
+                description: 'High-level view of the MugmeBro API system and its external dependencies.',
+                nodes: [
+                    { id: 'customer', name: 'Customer', type: 'person', description: 'End user who creates custom products and makes purchases' },
+                    { id: 'admin', name: 'Administrator', type: 'person', description: 'System administrator managing products and orders' },
+                    { id: 'mugmebro-api', name: 'MugmeBro API', type: 'system', description: 'AI-powered custom product creation and e-commerce platform', technology: 'Laravel 10 / PHP 8.2' },
+                    { id: 'stripe', name: 'Stripe', type: 'external', description: 'Payment processing platform', technology: 'Stripe API' },
+                    { id: 'printful', name: 'Printful', type: 'external', description: 'Print-on-demand fulfillment service', technology: 'Printful API' },
+                    { id: 'openai', name: 'OpenAI', type: 'external', description: 'AI image generation and text processing', technology: 'OpenAI API (DALL-E, GPT)' },
+                    { id: 'cloudinary', name: 'Cloudinary', type: 'external', description: 'Image storage and CDN delivery', technology: 'Cloudinary API' },
+                    { id: 'algolia', name: 'Algolia', type: 'external', description: 'Full-text search and indexing', technology: 'Algolia API' },
+                    { id: 'pusher', name: 'Pusher', type: 'external', description: 'Real-time WebSocket broadcasting', technology: 'Pusher Channels' },
+                    { id: 'mailerlite', name: 'MailerLite', type: 'external', description: 'Email marketing and newsletters', technology: 'MailerLite API' }
+                ],
+                relationships: [
+                    { from: 'customer', to: 'mugmebro-api', label: 'Creates products, shops, checks out' },
+                    { from: 'admin', to: 'mugmebro-api', label: 'Manages system' },
+                    { from: 'mugmebro-api', to: 'stripe', label: 'Processes payments' },
+                    { from: 'mugmebro-api', to: 'printful', label: 'Fulfills orders' },
+                    { from: 'mugmebro-api', to: 'openai', label: 'Generates AI content' },
+                    { from: 'mugmebro-api', to: 'cloudinary', label: 'Stores images' },
+                    { from: 'mugmebro-api', to: 'algolia', label: 'Indexes products' },
+                    { from: 'mugmebro-api', to: 'pusher', label: 'Broadcasts events' },
+                    { from: 'mugmebro-api', to: 'mailerlite', label: 'Sends emails' }
+                ]
+            },
+
+            // Level 2: Container
+            containers: {
+                id: 'containers',
+                level: 2,
+                parentId: 'system-context',
+                title: 'Container Diagram',
+                description: 'Internal structure of the MugmeBro API showing major containers and their interactions.',
+                nodes: [
+                    { id: 'web-api', name: 'Web API', type: 'container', description: 'RESTful API handling all HTTP requests', technology: 'Laravel / Sanctum Auth', drillable: true },
+                    { id: 'mysql', name: 'MySQL Database', type: 'database', description: 'Persistent data storage for users, products, orders', technology: 'MySQL 8.0' },
+                    { id: 'redis', name: 'Redis', type: 'database', description: 'Caching, sessions, and queue backend', technology: 'Redis 7' },
+                    { id: 'queue-worker', name: 'Queue Worker', type: 'queue', description: 'Background job processing', technology: 'Laravel Horizon' },
+                    { id: 's3', name: 'S3 Storage', type: 'external', description: 'Product images and assets', technology: 'AWS S3' },
+                    { id: 'pusher-container', name: 'Pusher', type: 'external', description: 'Real-time event broadcasting', technology: 'WebSocket' }
+                ],
+                relationships: [
+                    { from: 'web-api', to: 'mysql', label: 'Reads/writes data', technology: 'Eloquent ORM' },
+                    { from: 'web-api', to: 'redis', label: 'Caches responses, sessions', technology: 'Redis Protocol' },
+                    { from: 'web-api', to: 'queue-worker', label: 'Dispatches jobs', technology: 'Redis Queue' },
+                    { from: 'web-api', to: 's3', label: 'Stores images', technology: 'S3 SDK' },
+                    { from: 'web-api', to: 'pusher-container', label: 'Broadcasts events', technology: 'Pusher SDK' },
+                    { from: 'queue-worker', to: 'mysql', label: 'Processes async tasks' }
+                ]
+            },
+
+            // Level 3: Components (per subsystem)
+            components: {
+                'web-api': {
+                    id: 'web-api-components',
+                    level: 3,
+                    parentId: 'containers',
+                    title: 'Web API Components',
+                    description: 'Subsystems within the Web API container.',
+                    subsystems: [
+                        {
+                            id: 'shopping-checkout',
+                            name: 'Shopping & Checkout',
+                            description: 'Cart management, payment processing, and order creation',
+                            implemented: true,
+                            nodes: [
+                                { id: 'cart-controller', name: 'CartController', type: 'controller', description: 'Cart CRUD, session management, shipping rates', technology: 'Laravel Controller', filePath: 'app/Http/Controllers/Checkout/Cart/CartController.php' },
+                                { id: 'cart-item-controller', name: 'CartItemController', type: 'controller', description: 'Add/update/remove cart items', technology: 'Laravel Controller', filePath: 'app/Http/Controllers/Checkout/Cart/CartItemController.php' },
+                                { id: 'checkout-controller', name: 'CheckoutController', type: 'controller', description: 'Checkout success/cancel handling', technology: 'Laravel Controller', filePath: 'app/Http/Controllers/Checkout/CheckoutController.php' },
+                                { id: 'cart-service', name: 'CartService', type: 'service', description: 'Cart business logic, totals, checkout sessions', technology: 'Laravel Service', filePath: 'app/Services/Checkout/Cart/CartService.php', drillable: true },
+                                { id: 'stripe-service', name: 'StripeService', type: 'service', description: 'Stripe payment integration', technology: 'Laravel Service / Stripe SDK', filePath: 'app/Services/Checkout/StripeService.php', drillable: true },
+                                { id: 'coupon-service', name: 'CouponService', type: 'service', description: 'Coupon validation and discount calculation', technology: 'Laravel Service', filePath: 'app/Services/Checkout/Cart/CouponService.php', drillable: true },
+                                { id: 'printful-checkout-service', name: 'PrintfulCheckoutService', type: 'service', description: 'Shipping rate calculation via Printful', technology: 'Laravel Service', filePath: 'app/Services/Checkout/PrintfulCheckoutService.php' },
+                                { id: 'cart-model', name: 'Cart', type: 'model', description: 'Shopping cart with address, costs, status', technology: 'Eloquent Model', filePath: 'app/Models/Checkout/Cart/Cart.php' },
+                                { id: 'cart-item-model', name: 'CartItem', type: 'model', description: 'Line items with variant references', technology: 'Eloquent Model', filePath: 'app/Models/Checkout/Cart/CartItem.php' },
+                                { id: 'stripe-external', name: 'Stripe API', type: 'external', description: 'Payment processing', technology: 'Stripe SDK' },
+                                { id: 'printful-external', name: 'Printful API', type: 'external', description: 'Shipping rates', technology: 'REST API' }
+                            ],
+                            relationships: [
+                                { from: 'cart-controller', to: 'cart-service', label: 'Uses' },
+                                { from: 'cart-item-controller', to: 'cart-service', label: 'Uses' },
+                                { from: 'cart-service', to: 'stripe-service', label: 'Creates checkout' },
+                                { from: 'cart-service', to: 'coupon-service', label: 'Validates coupons' },
+                                { from: 'cart-service', to: 'printful-checkout-service', label: 'Gets shipping rates' },
+                                { from: 'cart-service', to: 'cart-model', label: 'Manages' },
+                                { from: 'stripe-service', to: 'stripe-external', label: 'API calls' },
+                                { from: 'printful-checkout-service', to: 'printful-external', label: 'API calls' }
+                            ]
+                        },
+                        { id: 'user-management', name: 'User Management', description: 'Authentication, authorization, profiles', implemented: false },
+                        { id: 'product-creation', name: 'Product Creation', description: 'Build → Produce → Release pipeline', implemented: false },
+                        { id: 'orders', name: 'Orders & Fulfillment', description: 'Order lifecycle, Printful orders', implemented: false },
+                        { id: 'image-processing', name: 'Image Processing', description: 'AI generation, upscaling, storage', implemented: false },
+                        { id: 'search', name: 'Search & Discovery', description: 'Algolia product search', implemented: false },
+                        { id: 'broadcasting', name: 'Real-Time Broadcasting', description: 'Pusher event broadcasting', implemented: false },
+                        { id: 'jobs', name: 'Async Job Processing', description: 'Queue workers, scheduled tasks', implemented: false },
+                        { id: 'email', name: 'Email & Notifications', description: 'MJML templates, MailerLite', implemented: false }
+                    ]
+                }
+            },
+
+            // Level 4: Code (per service)
+            code: {
+                'cart-service': {
+                    id: 'cart-service-code',
+                    level: 4,
+                    parentId: 'shopping-checkout',
+                    title: 'CartService Class',
+                    description: 'Core cart business logic including totals calculation, checkout sessions, and payment callbacks.',
+                    filePath: 'app/Services/Checkout/Cart/CartService.php',
+                    className: 'CartService',
+                    dependencies: ['StripeService', 'PrintfulCheckoutService', 'OrderService', 'MailSenderService', 'ProducedProductSalesService', 'CouponService'],
+                    methods: [
+                        { name: 'getShippingRatesForCart', params: 'Cart $cart', returns: '?array', description: 'Get available shipping rates from Printful' },
+                        { name: 'getCartSubtotal', params: 'Cart $cart', returns: 'float', description: 'Calculate sum of all item totals' },
+                        { name: 'calculateCartDiscounts', params: 'Cart $cart', returns: 'void', description: 'Validate and apply coupon discounts' },
+                        { name: 'getCartTotal', params: 'Cart $cart', returns: '?float', description: 'Calculate final total (subtotal + shipping - discounts)' },
+                        { name: 'beginCheckoutSession', params: 'Cart $cart', returns: 'string', description: 'Create Stripe checkout session, return redirect URL' },
+                        { name: 'onCartPaymentSuccess', params: 'Cart $cart, array $checkoutResponse', returns: 'void', description: 'Handle successful payment webhook' },
+                        { name: 'onCartPaymentFailed', params: 'Cart $cart, array $checkoutResponse', returns: 'void', description: 'Handle failed payment webhook' },
+                        { name: 'onCartPaymentCancelled', params: 'Cart $cart, array $checkoutResponse', returns: 'void', description: 'Handle cancelled payment webhook' }
+                    ]
+                },
+                'stripe-service': {
+                    id: 'stripe-service-code',
+                    level: 4,
+                    parentId: 'shopping-checkout',
+                    title: 'StripeService Class',
+                    description: 'Stripe payment integration for checkout sessions, refunds, and webhook handling.',
+                    filePath: 'app/Services/Checkout/StripeService.php',
+                    className: 'StripeService',
+                    dependencies: ['StripeClient'],
+                    methods: [
+                        { name: 'createCheckoutSessionForCart', params: 'Cart $cart', returns: '?Session', description: 'Create Stripe checkout session with line items' },
+                        { name: 'refundPaymentForOrder', params: 'Order $order', returns: 'bool', description: 'Process full refund for an order' },
+                        { name: 'getCheckoutSessionResult', params: 'string $sessionId', returns: 'array', description: 'Retrieve checkout session details' },
+                        { name: 'getCustomerEmailForCheckout', params: 'Checkout $checkout', returns: '?string', description: 'Extract customer email from checkout response' }
+                    ]
+                },
+                'coupon-service': {
+                    id: 'coupon-service-code',
+                    level: 4,
+                    parentId: 'shopping-checkout',
+                    title: 'CouponService Class',
+                    description: 'Coupon validation, application, and discount calculation.',
+                    filePath: 'app/Services/Checkout/Cart/CouponService.php',
+                    className: 'CouponService',
+                    dependencies: ['CartService'],
+                    methods: [
+                        { name: 'checkAppliedCoupons', params: 'Cart $cart', returns: 'void', description: 'Re-validate applied coupons, remove invalid ones' },
+                        { name: 'applyCouponToCart', params: 'string $code, Cart $cart', returns: 'AppliedCoupon', description: 'Validate and apply a coupon code' },
+                        { name: 'removeCouponFromCart', params: 'string $code, Cart $cart', returns: 'void', description: 'Remove a coupon from the cart' },
+                        { name: 'calculateDiscount', params: 'Coupon $coupon, Cart $cart', returns: 'float', description: 'Calculate discount amount (fixed or percentage)' },
+                        { name: 'calculateShippingDiscount', params: 'Coupon $coupon, Cart $cart', returns: 'float', description: 'Calculate shipping discount amount' }
+                    ]
+                }
+            },
+
+            // Node details for detail panel
+            nodeDetails: {
+                'cart-controller': {
+                    title: 'CartController',
+                    type: 'Controller',
+                    description: 'Handles HTTP requests for cart operations including session management, cart updates, shipping countries and rates.',
+                    technology: 'Laravel Controller',
+                    filePath: 'app/Http/Controllers/Checkout/Cart/CartController.php',
+                    endpoints: [
+                        'GET /api/v1/carts/session - Get current user cart',
+                        'GET /api/v1/carts/{cart} - Get specific cart',
+                        'PATCH /api/v1/carts/{cart} - Update cart (address, shipping)',
+                        'GET /api/v1/cart/countries - List shipping countries',
+                        'GET /api/v1/carts/{cart}/shipping-rates - Get shipping rates',
+                        'GET /api/v1/carts/{cart}/checkout-url - Get Stripe checkout URL'
+                    ]
+                },
+                'cart-service': {
+                    title: 'CartService',
+                    type: 'Service',
+                    description: 'Core cart business logic orchestrating totals calculation, coupon validation, shipping rates, and Stripe checkout session creation.',
+                    technology: 'Laravel Service',
+                    filePath: 'app/Services/Checkout/Cart/CartService.php',
+                    dependencies: ['StripeService', 'PrintfulCheckoutService', 'OrderService', 'CouponService', 'ProducedProductSalesService']
+                },
+                'stripe-service': {
+                    title: 'StripeService',
+                    type: 'Service',
+                    description: 'Stripe API integration for payment processing, checkout sessions, and refunds.',
+                    technology: 'Laravel Service / Stripe SDK',
+                    filePath: 'app/Services/Checkout/StripeService.php',
+                    dependencies: ['StripeClient']
+                },
+                'coupon-service': {
+                    title: 'CouponService',
+                    type: 'Service',
+                    description: 'Handles coupon validation, application, and discount calculations for both cart totals and shipping.',
+                    technology: 'Laravel Service',
+                    filePath: 'app/Services/Checkout/Cart/CouponService.php',
+                    dependencies: ['CartService (via app())']
+                }
+            }
+        };
+
+        // ============================================================
+        // State Management
+        // ============================================================
+        let currentView = 'system-context';
+        let navigationStack = [];
+        let selectedNode = null;
+
+        // ============================================================
+        // Mermaid Diagram Generation
+        // ============================================================
+        function generateSystemContextDiagram() {
+            const data = C4_DATA.systemContext;
+            let diagram = `graph TB
+    subgraph Actors
+        customer(("<b>Customer</b>"))
+        admin(("<b>Admin</b>"))
+    end
+
+    subgraph "MugmeBro System"
+        api["<b>MugmeBro API</b><br/><small>Laravel 10 / PHP 8.2</small><br/><small>E-commerce Platform</small>"]
+    end
+
+    subgraph "External Services"
+        stripe["<b>Stripe</b><br/><small>Payments</small>"]
+        printful["<b>Printful</b><br/><small>Fulfillment</small>"]
+        openai["<b>OpenAI</b><br/><small>AI Generation</small>"]
+        cloudinary["<b>Cloudinary</b><br/><small>Image CDN</small>"]
+        algolia["<b>Algolia</b><br/><small>Search</small>"]
+        pusher["<b>Pusher</b><br/><small>Real-time</small>"]
+        mailerlite["<b>MailerLite</b><br/><small>Email</small>"]
+    end
+
+    customer -->|"shops, creates"| api
+    admin -->|"manages"| api
+    api -->|"charges"| stripe
+    api -->|"fulfills"| printful
+    api -->|"generates"| openai
+    api -->|"stores images"| cloudinary
+    api -->|"indexes"| algolia
+    api -->|"broadcasts"| pusher
+    api -->|"sends emails"| mailerlite
+
+    classDef person fill:#56d4dd,stroke:#3ba8b0,color:#000
+    classDef system fill:#3fb950,stroke:#238636,color:#fff
+    classDef external fill:#8b949e,stroke:#6e7681,color:#fff
+
+    class customer,admin person
+    class api system
+    class stripe,printful,openai,cloudinary,algolia,pusher,mailerlite external`;
+
+            return diagram;
+        }
+
+        function generateContainerDiagram() {
+            return `graph TB
+    subgraph "MugmeBro API System"
+        api["<b>Web API</b><br/><small>Laravel / Sanctum</small><br/><small>RESTful API</small>"]
+
+        subgraph "Data Stores"
+            mysql[("MySQL<br/><small>Primary Database</small>")]
+            redis[("Redis<br/><small>Cache & Queue</small>")]
+            s3[("S3<br/><small>File Storage</small>")]
+        end
+
+        subgraph "Background Processing"
+            queue["<b>Queue Worker</b><br/><small>Laravel Horizon</small>"]
+        end
+
+        subgraph "Real-time"
+            pusher["<b>Pusher</b><br/><small>WebSocket</small>"]
+        end
+    end
+
+    api -->|"reads/writes"| mysql
+    api -->|"caches"| redis
+    api -->|"stores files"| s3
+    api -->|"dispatches jobs"| queue
+    api -->|"broadcasts"| pusher
+    queue -->|"updates"| mysql
+    queue -->|"locks"| redis
+
+    classDef container fill:#3fb950,stroke:#238636,color:#fff
+    classDef database fill:#bc8cff,stroke:#8957e5,color:#fff
+    classDef queueStyle fill:#f0883e,stroke:#d47616,color:#fff
+    classDef external fill:#8b949e,stroke:#6e7681,color:#fff
+
+    class api container
+    class mysql,redis,s3 database
+    class queue queueStyle
+    class pusher external`;
+        }
+
+        function generateWebApiComponentsDiagram() {
+            return `graph TB
+    subgraph "Web API Subsystems"
+        shopping["<b>Shopping & Checkout</b><br/><small>Cart, Payments, Orders</small><br/><small>IMPLEMENTED</small>"]
+        users["<b>User Management</b><br/><small>Auth, Profiles</small><br/><small>placeholder</small>"]
+        products["<b>Product Creation</b><br/><small>Build → Produce → Release</small><br/><small>placeholder</small>"]
+        orders["<b>Orders & Fulfillment</b><br/><small>Order Lifecycle</small><br/><small>placeholder</small>"]
+        images["<b>Image Processing</b><br/><small>AI Generation, CDN</small><br/><small>placeholder</small>"]
+        search["<b>Search & Discovery</b><br/><small>Algolia</small><br/><small>placeholder</small>"]
+        broadcast["<b>Broadcasting</b><br/><small>Real-time Events</small><br/><small>placeholder</small>"]
+        jobs["<b>Async Jobs</b><br/><small>Background Tasks</small><br/><small>placeholder</small>"]
+        email["<b>Email</b><br/><small>Notifications</small><br/><small>placeholder</small>"]
+    end
+
+    shopping -->|"creates"| orders
+    products -->|"generates"| images
+    products -->|"lists in"| shopping
+    orders -->|"notifies via"| email
+
+    classDef implemented fill:#3fb950,stroke:#238636,color:#fff
+    classDef placeholder fill:#30363d,stroke:#6e7681,color:#8b949e
+
+    class shopping implemented
+    class users,products,orders,images,search,broadcast,jobs,email placeholder`;
+        }
+
+        function generateShoppingCheckoutDiagram() {
+            return `graph TB
+    subgraph "Controllers"
+        cartCtrl["<b>CartController</b><br/><small>Cart CRUD, Shipping</small>"]
+        itemCtrl["<b>CartItemController</b><br/><small>Add/Update Items</small>"]
+        checkoutCtrl["<b>CheckoutController</b><br/><small>Success/Cancel</small>"]
+    end
+
+    subgraph "Services"
+        cartSvc["<b>CartService</b><br/><small>Cart Logic, Totals</small>"]
+        stripeSvc["<b>StripeService</b><br/><small>Payment Processing</small>"]
+        couponSvc["<b>CouponService</b><br/><small>Discount Validation</small>"]
+        printfulSvc["<b>PrintfulCheckoutService</b><br/><small>Shipping Rates</small>"]
+    end
+
+    subgraph "Models"
+        cart[("Cart<br/><small>Eloquent</small>")]
+        cartItem[("CartItem<br/><small>Eloquent</small>")]
+    end
+
+    subgraph "External APIs"
+        stripe["<b>Stripe</b>"]
+        printful["<b>Printful</b>"]
+    end
+
+    cartCtrl -->|"delegates"| cartSvc
+    itemCtrl -->|"delegates"| cartSvc
+    checkoutCtrl -->|"delegates"| cartSvc
+    cartSvc -->|"creates session"| stripeSvc
+    cartSvc -->|"validates"| couponSvc
+    cartSvc -->|"gets rates"| printfulSvc
+    cartSvc -->|"manages"| cart
+    cartSvc -->|"manages"| cartItem
+    stripeSvc -->|"API calls"| stripe
+    printfulSvc -->|"API calls"| printful
+
+    classDef controller fill:#e3b341,stroke:#b8860b,color:#000
+    classDef service fill:#3fb950,stroke:#238636,color:#fff
+    classDef model fill:#79c0ff,stroke:#58a6ff,color:#000
+    classDef external fill:#8b949e,stroke:#6e7681,color:#fff
+
+    class cartCtrl,itemCtrl,checkoutCtrl controller
+    class cartSvc,stripeSvc,couponSvc,printfulSvc service
+    class cart,cartItem model
+    class stripe,printful external`;
+        }
+
+        function generateCodeDiagram(serviceId) {
+            const service = C4_DATA.code[serviceId];
+            if (!service) return '';
+
+            let methods = service.methods.map((m, i) =>
+                `    +${m.name}(${m.params}) ${m.returns}`
+            ).join('\n');
+
+            let deps = service.dependencies.map(d => {
+                const depName = d.replace(/[^a-zA-Z]/g, '');
+                return `    class ${depName} {\n        <<dependency>>\n    }\n    ${service.className} --> ${depName}`;
+            }).join('\n');
+
+            return `classDiagram
+    class ${service.className} {
+        <<service>>
+${methods}
+    }
+${deps}`;
+        }
+
+        // ============================================================
+        // Navigation
+        // ============================================================
+        const viewConfig = {
+            'system-context': {
+                level: 1,
+                title: 'System Context',
+                description: 'High-level view of the MugmeBro API system and its external dependencies.',
+                generator: generateSystemContextDiagram,
+                keyInsights: [
+                    'E-commerce platform for AI-generated custom products (mugs, prints)',
+                    'Guest users supported — converts to registered on checkout',
+                    'Products go through Build → Produce → Release pipeline',
+                    'All payments via Stripe Checkout (no stored cards)',
+                    'Printful handles fulfillment — no inventory management',
+                    'Real-time updates via Pusher WebSockets',
+                    'Search powered by Algolia with Laravel Scout',
+                    'Images stored on Cloudinary CDN',
+                    'OpenAI DALL-E generates product images',
+                    'Email marketing via MailerLite integration',
+                    'Redis for caching and job queues',
+                    'Laravel Horizon manages queue workers'
+                ]
+            },
+            'containers': {
+                level: 2,
+                title: 'Container Diagram',
+                description: 'Internal structure showing the Web API, databases, queues, and external services.',
+                generator: generateContainerDiagram,
+                keyInsights: [
+                    'Laravel 10 with PHP 8.2 — RESTful API with Sanctum auth',
+                    'MySQL primary database — all business entities',
+                    'Redis dual-purpose: cache layer + queue backend',
+                    'S3 for file uploads before Cloudinary processing',
+                    'Laravel Horizon dashboard for queue monitoring',
+                    'Pusher for real-time product generation updates',
+                    'Queue workers handle: image generation, order fulfillment, emails',
+                    'Database migrations versioned in repository'
+                ]
+            },
+            'web-api-components': {
+                level: 3,
+                title: 'Web API Components',
+                description: 'Subsystems within the Web API container. Click on implemented components to drill deeper.',
+                generator: generateWebApiComponentsDiagram,
+                keyInsights: [
+                    'Shopping & Checkout: Cart → Stripe → Order flow',
+                    'Product Creation: Build (customize) → Produce (generate) → Release (publish)',
+                    'User Management: Guest conversion, profile management, auth',
+                    'Orders & Fulfillment: Printful integration, tracking, cancellations',
+                    'Image Processing: OpenAI DALL-E, ClipDrop upscale, Cloudinary CDN',
+                    'Search: Algolia indexes products via Scout',
+                    'Email: MJML templates, MailerLite for marketing',
+                    'Broadcasting: Pusher events for real-time UI updates'
+                ]
+            },
+            'shopping-checkout': {
+                level: 3,
+                title: 'Shopping & Checkout',
+                description: 'Cart management, payment processing, and checkout flow components.',
+                generator: generateShoppingCheckoutDiagram,
+                keyInsights: [
+                    'Cart persists across sessions via user_id or session token',
+                    'CartItem references BuiltVariant (specific product configuration)',
+                    'Coupons support: percentage, fixed amount, free shipping',
+                    'Stripe Checkout Session — redirect-based payment flow',
+                    'Printful API provides real-time shipping rates',
+                    'Order created in Draft status before payment',
+                    'Successful payment triggers FinishWorkingOnOrderJob',
+                    'Cart costs: subtotal, discount, shipping, shipping_discount, total'
+                ],
+                erDiagram: `erDiagram
+    Cart ||--o{ CartItem : contains
+    Cart ||--o| Checkout : has
+    Cart }o--|| User : belongs_to
+    CartItem }o--|| BuiltVariant : references
+    Cart ||--o{ AppliedCoupon : has
+    AppliedCoupon }o--|| Coupon : uses
+    Checkout ||--o| Order : creates
+
+    Cart {
+        uuid uuid PK
+        user_id int FK
+        status enum
+        shipping_address json
+        cost_subtotal decimal
+        cost_discount decimal
+        cost_shipping decimal
+        cost_total decimal
+    }
+    CartItem {
+        id int PK
+        cart_id int FK
+        built_variant_id int FK
+        quantity int
+        retail_price decimal
+    }
+    Coupon {
+        id int PK
+        code string UK
+        type enum
+        discount_value decimal
+        is_active bool
+    }`,
+                erTitle: 'Shopping & Checkout Data Model',
+                sequences: [
+                    {
+                        title: 'Add Item to Cart',
+                        description: 'User adds a product variant to their shopping cart',
+                        diagram: `sequenceDiagram
+    participant U as User
+    participant C as CartItemController
+    participant S as CartItemService
+    participant DB as Database
+
+    U->>C: POST /cart/{cart}/items
+    C->>S: addCartItemFromBuiltVariant()
+    S->>DB: Check variant availability
+    S->>DB: Create/Update CartItem
+    S-->>C: CartItem
+    C-->>U: CartResource`
+                    },
+                    {
+                        title: 'Checkout Flow',
+                        description: 'User proceeds to payment via Stripe',
+                        diagram: `sequenceDiagram
+    participant U as User
+    participant C as CartController
+    participant CS as CartService
+    participant SS as StripeService
+    participant St as Stripe
+
+    U->>C: GET /cart/{cart}/checkout-url
+    C->>CS: beginCheckoutSession()
+    CS->>CS: validateItems()
+    CS->>CS: calculateTotals()
+    CS->>SS: createCheckoutSessionForCart()
+    SS->>St: Create Checkout Session
+    St-->>SS: Session with URL
+    SS-->>CS: Session
+    CS-->>C: Redirect URL
+    C-->>U: { checkout_url }`
+                    },
+                    {
+                        title: 'Apply Coupon',
+                        description: 'User applies a discount code to their cart',
+                        diagram: `sequenceDiagram
+    participant U as User
+    participant C as CartCouponController
+    participant CS as CouponService
+    participant DB as Database
+
+    U->>C: POST /cart/{cart}/coupons
+    C->>CS: applyCouponToCart()
+    CS->>DB: Find Coupon by code
+    CS->>CS: validateCoupon()
+    CS->>CS: calculateDiscount()
+    CS->>DB: Create AppliedCoupon
+    CS-->>C: AppliedCoupon
+    C-->>U: CartResource`
+                    }
+                ]
+            },
+            'cart-service-code': {
+                level: 4,
+                title: 'CartService Class',
+                description: 'Core cart business logic including totals calculation, checkout sessions, and payment callbacks.',
+                generator: () => generateCodeDiagram('cart-service'),
+                keyInsights: [
+                    'Orchestrates cart operations across multiple services',
+                    'getCartTotal() calculates final price with all discounts',
+                    'beginCheckoutSession() validates items, creates Stripe session',
+                    'Uses PrintfulCheckoutService for shipping rate lookups',
+                    'Payment callbacks: onCartPaymentSuccess/Failed/Cancelled',
+                    'Dispatches FinishWorkingOnOrderJob on successful payment'
+                ]
+            },
+            'stripe-service-code': {
+                level: 4,
+                title: 'StripeService Class',
+                description: 'Stripe payment integration for checkout sessions, refunds, and webhook handling.',
+                generator: () => generateCodeDiagram('stripe-service'),
+                keyInsights: [
+                    'Uses Stripe Checkout Sessions (redirect flow)',
+                    'Line items include products + shipping as separate items',
+                    'Discounts applied via single "Cart with Discounts" line item',
+                    'Metadata stores cart_id for webhook correlation',
+                    'Refunds via payment_intent from checkout response',
+                    'Minimum charge: 50 cents (Stripe requirement)'
+                ]
+            },
+            'coupon-service-code': {
+                level: 4,
+                title: 'CouponService Class',
+                description: 'Coupon validation, application, and discount calculation.',
+                generator: () => generateCodeDiagram('coupon-service'),
+                keyInsights: [
+                    'Validates coupon: active, not expired, usage limits',
+                    'Supports percentage and fixed-amount discounts',
+                    'Separate shipping discount calculation',
+                    'checkAppliedCoupons() re-validates on checkout',
+                    'AppliedCoupon stores calculated discount amount',
+                    'Uses Laravel app() container for CartService (circular dep)'
+                ]
+            }
+        };
+
+        const navigationHierarchy = {
+            'system-context': null,
+            'containers': 'system-context',
+            'web-api-components': 'containers',
+            'shopping-checkout': 'web-api-components',
+            'cart-service-code': 'shopping-checkout',
+            'stripe-service-code': 'shopping-checkout',
+            'coupon-service-code': 'shopping-checkout'
+        };
+
+        // Node-to-view mapping for click navigation (replaces unreliable Mermaid click callbacks)
+        const clickableNodes = {
+            'system-context': {
+                'api': 'containers'
+            },
+            'containers': {
+                'api': 'web-api-components'
+            },
+            'web-api-components': {
+                'shopping': 'shopping-checkout'
+            },
+            'shopping-checkout': {
+                'cartSvc': 'cart-service-code',
+                'stripeSvc': 'stripe-service-code',
+                'couponSvc': 'coupon-service-code'
+            }
+        };
+
+        function goUp() {
+            const parent = navigationHierarchy[currentView];
+            if (parent) {
+                window.navigateTo(parent);
+            }
+        }
+
+        // ============================================================
+        // Rendering
+        // ============================================================
+
+        // Render Key Insights section
+        function renderKeyInsights(config) {
+            const container = document.getElementById('key-insights');
+            const list = document.getElementById('insights-list');
+
+            if (config.keyInsights && config.keyInsights.length > 0) {
+                list.innerHTML = config.keyInsights.map(insight => `<li>${insight}</li>`).join('');
+                container.style.display = 'block';
+            } else {
+                container.style.display = 'none';
+            }
+        }
+
+        // Render ER Diagram section
+        async function renderErDiagram(config) {
+            const container = document.getElementById('er-section');
+            const title = document.getElementById('er-title');
+            const diagram = document.getElementById('er-diagram');
+
+            if (config.erDiagram) {
+                title.textContent = config.erTitle || 'Data Model';
+                try {
+                    const { svg } = await mermaid.render('er-svg-' + Date.now(), config.erDiagram);
+                    diagram.innerHTML = svg;
+                    container.style.display = 'block';
+                } catch (e) {
+                    console.error('ER Diagram render error:', e);
+                    diagram.innerHTML = `<pre style="color: var(--color-api)">Error: ${e.message}</pre>`;
+                    container.style.display = 'block';
+                }
+            } else {
+                container.style.display = 'none';
+            }
+        }
+
+        // Render Important Sequences section
+        async function renderSequences(config) {
+            const container = document.getElementById('sequences-section');
+            const list = document.getElementById('sequences-list');
+
+            if (config.sequences && config.sequences.length > 0) {
+                list.innerHTML = '';
+
+                for (const seq of config.sequences) {
+                    const item = document.createElement('div');
+                    item.className = 'sequence-item';
+
+                    const titleEl = document.createElement('h4');
+                    titleEl.textContent = seq.title;
+                    item.appendChild(titleEl);
+
+                    const descEl = document.createElement('p');
+                    descEl.textContent = seq.description;
+                    item.appendChild(descEl);
+
+                    const diagramContainer = document.createElement('div');
+                    diagramContainer.className = 'sequence-diagram';
+
+                    try {
+                        const { svg } = await mermaid.render('seq-svg-' + Date.now() + '-' + Math.random(), seq.diagram);
+                        diagramContainer.innerHTML = svg;
+                    } catch (e) {
+                        console.error('Sequence render error:', e);
+                        diagramContainer.innerHTML = `<pre style="color: var(--color-api)">Error: ${e.message}</pre>`;
+                    }
+
+                    item.appendChild(diagramContainer);
+                    list.appendChild(item);
+                }
+
+                container.style.display = 'block';
+            } else {
+                container.style.display = 'none';
+            }
+        }
+
+        async function renderView() {
+            const config = viewConfig[currentView];
+
+            // Update header
+            document.getElementById('diagram-level').textContent = `Level ${config.level}`;
+            document.getElementById('diagram-title').textContent = config.title;
+            document.getElementById('diagram-description').textContent = config.description;
+
+            // Render Key Insights
+            renderKeyInsights(config);
+
+            // Generate and render main diagram
+            const diagramCode = config.generator();
+            const container = document.getElementById('mermaid-diagram');
+
+            try {
+                const { svg } = await mermaid.render('mermaid-svg-' + Date.now(), diagramCode);
+                container.innerHTML = svg;
+
+                // Add click handlers for navigation (replaces unreliable Mermaid click callbacks)
+                const nodeMap = clickableNodes[currentView] || {};
+                Object.entries(nodeMap).forEach(([nodeId, targetView]) => {
+                    // Mermaid generates nodes with IDs like "flowchart-nodeId-0" or just the nodeId
+                    const selectors = [
+                        `[id*="flowchart-${nodeId}-"]`,
+                        `[id="${nodeId}"]`,
+                        `g[id*="${nodeId}"]`
+                    ];
+
+                    for (const selector of selectors) {
+                        const nodeEl = container.querySelector(selector);
+                        if (nodeEl) {
+                            nodeEl.style.cursor = 'pointer';
+                            nodeEl.classList.add('clickable-node');
+                            nodeEl.addEventListener('click', (e) => {
+                                e.stopPropagation();
+                                window.navigateTo(targetView);
+                            });
+                            break;
+                        }
+                    }
+                });
+            } catch (e) {
+                console.error('Mermaid render error:', e);
+                container.innerHTML = `<pre style="color: var(--color-api)">Error rendering diagram: ${e.message}</pre>`;
+            }
+
+            // Render ER Diagram (if available)
+            await renderErDiagram(config);
+
+            // Render Sequences (if available)
+            await renderSequences(config);
+        }
+
+        function updateBreadcrumb() {
+            const breadcrumb = document.getElementById('breadcrumb');
+            breadcrumb.innerHTML = navigationStack.map((viewId, index) => {
+                const config = viewConfig[viewId];
+                const isActive = index === navigationStack.length - 1;
+                const separator = index < navigationStack.length - 1 ? '<span class="breadcrumb-separator">/</span>' : '';
+                return `<span class="breadcrumb-item ${isActive ? 'active' : ''}" onclick="window.navigateTo('${viewId}')">${config.title}</span>${separator}`;
+            }).join('');
+        }
+
+        function updateNavTree() {
+            const navTree = document.getElementById('nav-tree');
+            navTree.innerHTML = `
+                <li class="nav-item ${currentView === 'system-context' ? 'expanded' : ''}">
+                    <a class="nav-link ${currentView === 'system-context' ? 'active' : ''}" onclick="window.navigateTo('system-context')">
+                        <span class="icon c1"></span>
+                        <span>C1: System Context</span>
+                    </a>
+                </li>
+                <li class="nav-item ${['containers', 'web-api-components', 'shopping-checkout', 'cart-service-code', 'stripe-service-code', 'coupon-service-code'].includes(currentView) ? 'expanded' : ''}">
+                    <a class="nav-link ${currentView === 'containers' ? 'active' : ''}" onclick="window.navigateTo('containers')">
+                        <span class="icon c2"></span>
+                        <span>C2: Containers</span>
+                        <span class="nav-toggle">▶</span>
+                    </a>
+                    <ul class="nav-children">
+                        <li class="nav-item ${['web-api-components', 'shopping-checkout', 'cart-service-code', 'stripe-service-code', 'coupon-service-code'].includes(currentView) ? 'expanded' : ''}">
+                            <a class="nav-link ${currentView === 'web-api-components' ? 'active' : ''}" onclick="window.navigateTo('web-api-components')">
+                                <span class="icon c3"></span>
+                                <span>C3: Web API</span>
+                                <span class="nav-toggle">▶</span>
+                            </a>
+                            <ul class="nav-children">
+                                <li class="nav-item ${['shopping-checkout', 'cart-service-code', 'stripe-service-code', 'coupon-service-code'].includes(currentView) ? 'expanded' : ''}">
+                                    <a class="nav-link ${currentView === 'shopping-checkout' ? 'active' : ''}" onclick="window.navigateTo('shopping-checkout')">
+                                        <span class="icon c3"></span>
+                                        <span>Shopping & Checkout</span>
+                                        <span class="nav-toggle">▶</span>
+                                    </a>
+                                    <ul class="nav-children">
+                                        <li class="nav-item">
+                                            <a class="nav-link ${currentView === 'cart-service-code' ? 'active' : ''}" onclick="window.navigateTo('cart-service-code')">
+                                                <span class="icon c4"></span>
+                                                <span>CartService</span>
+                                            </a>
+                                        </li>
+                                        <li class="nav-item">
+                                            <a class="nav-link ${currentView === 'stripe-service-code' ? 'active' : ''}" onclick="window.navigateTo('stripe-service-code')">
+                                                <span class="icon c4"></span>
+                                                <span>StripeService</span>
+                                            </a>
+                                        </li>
+                                        <li class="nav-item">
+                                            <a class="nav-link ${currentView === 'coupon-service-code' ? 'active' : ''}" onclick="window.navigateTo('coupon-service-code')">
+                                                <span class="icon c4"></span>
+                                                <span>CouponService</span>
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" style="opacity: 0.5; cursor: not-allowed;">
+                                        <span class="icon c3" style="opacity: 0.3;"></span>
+                                        <span>User Management</span>
+                                        <span class="placeholder-badge">soon</span>
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" style="opacity: 0.5; cursor: not-allowed;">
+                                        <span class="icon c3" style="opacity: 0.3;"></span>
+                                        <span>Product Creation</span>
+                                        <span class="placeholder-badge">soon</span>
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" style="opacity: 0.5; cursor: not-allowed;">
+                                        <span class="icon c3" style="opacity: 0.3;"></span>
+                                        <span>Orders & Fulfillment</span>
+                                        <span class="placeholder-badge">soon</span>
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+                    </ul>
+                </li>
+            `;
+        }
+
+        // ============================================================
+        // Detail Panel
+        // ============================================================
+        function showDetailPanel(nodeId) {
+            const panel = document.getElementById('detail-panel');
+            const content = document.getElementById('detail-content');
+            const title = document.getElementById('detail-title');
+
+            // Check for code-level details
+            if (C4_DATA.code[nodeId]) {
+                const service = C4_DATA.code[nodeId];
+                title.textContent = service.className;
+                content.innerHTML = `
+                    <div class="detail-section">
+                        <div class="detail-section-title">Type</div>
+                        <span class="detail-tag">Service</span>
+                    </div>
+                    <div class="detail-section">
+                        <div class="detail-section-title">Description</div>
+                        <p class="detail-text">${service.description}</p>
+                    </div>
+                    <div class="detail-section">
+                        <div class="detail-section-title">File Path</div>
+                        <code class="detail-file-path">${service.filePath}</code>
+                    </div>
+                    <div class="detail-section">
+                        <div class="detail-section-title">Dependencies</div>
+                        <p class="detail-text">${service.dependencies.join(', ')}</p>
+                    </div>
+                    <div class="detail-section">
+                        <div class="detail-section-title">Methods</div>
+                        ${service.methods.map(m => `
+                            <div class="detail-method">
+                                <span class="detail-method-name">${m.name}</span><span class="detail-method-params">(${m.params})</span>: <span class="detail-method-return">${m.returns}</span>
+                                <div style="margin-top: 4px; color: var(--text-secondary); font-size: 11px;">${m.description}</div>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            } else if (C4_DATA.nodeDetails[nodeId]) {
+                const details = C4_DATA.nodeDetails[nodeId];
+                title.textContent = details.title;
+                content.innerHTML = `
+                    <div class="detail-section">
+                        <div class="detail-section-title">Type</div>
+                        <span class="detail-tag">${details.type}</span>
+                    </div>
+                    <div class="detail-section">
+                        <div class="detail-section-title">Description</div>
+                        <p class="detail-text">${details.description}</p>
+                    </div>
+                    <div class="detail-section">
+                        <div class="detail-section-title">Technology</div>
+                        <p class="detail-text">${details.technology}</p>
+                    </div>
+                    <div class="detail-section">
+                        <div class="detail-section-title">File Path</div>
+                        <code class="detail-file-path">${details.filePath}</code>
+                    </div>
+                    ${details.endpoints ? `
+                    <div class="detail-section">
+                        <div class="detail-section-title">Endpoints</div>
+                        ${details.endpoints.map(e => `<div class="detail-method">${e}</div>`).join('')}
+                    </div>
+                    ` : ''}
+                    ${details.dependencies ? `
+                    <div class="detail-section">
+                        <div class="detail-section-title">Dependencies</div>
+                        <p class="detail-text">${details.dependencies.join(', ')}</p>
+                    </div>
+                    ` : ''}
+                `;
+            } else {
+                return;
+            }
+
+            panel.classList.add('open');
+            selectedNode = nodeId;
+        }
+
+        function closeDetailPanel() {
+            const panel = document.getElementById('detail-panel');
+            panel.classList.remove('open');
+            selectedNode = null;
+        }
+
+        // ============================================================
+        // Event Handlers
+        // ============================================================
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                if (selectedNode) {
+                    closeDetailPanel();
+                } else {
+                    goUp();
+                }
+            }
+        });
+
+        // Make navigateTo globally available for Mermaid click handlers
+        // MUST be set BEFORE mermaid.initialize
+        window.navigateTo = function(viewId) {
+            // Handle both quoted and unquoted arguments from Mermaid
+            const cleanViewId = String(viewId).replace(/['"]/g, '').trim();
+            if (viewConfig[cleanViewId]) {
+                // Build navigation stack
+                navigationStack = [];
+                let current = cleanViewId;
+                while (current) {
+                    navigationStack.unshift(current);
+                    current = navigationHierarchy[current];
+                }
+
+                currentView = cleanViewId;
+                renderView();
+                updateBreadcrumb();
+                updateNavTree();
+                closeDetailPanel();
+            }
+        };
+
+        // ============================================================
+        // Initialization
+        // ============================================================
+        mermaid.initialize({
+            startOnLoad: false,
+            theme: 'dark',
+            themeVariables: {
+                primaryColor: '#3fb950',
+                primaryTextColor: '#e6edf3',
+                primaryBorderColor: '#238636',
+                lineColor: '#8b949e',
+                secondaryColor: '#161b22',
+                tertiaryColor: '#21262d',
+                background: '#0d1117',
+                mainBkg: '#161b22',
+                nodeBorder: '#30363d',
+                clusterBkg: '#21262d',
+                clusterBorder: '#30363d',
+                titleColor: '#e6edf3',
+                edgeLabelBackground: '#161b22'
+            },
+            flowchart: {
+                htmlLabels: true,
+                curve: 'basis'
+            },
+            securityLevel: 'loose'
+        });
+
+        // Initial render
+        window.navigateTo('system-context');
+    </script>
+</body>
+</html>

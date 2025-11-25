@@ -263,6 +263,15 @@ header {
     cursor: default;
 }
 
+/* Ensure hover events work on SVG node groups */
+.mermaid g[id*="flowchart-"] {
+    pointer-events: all;
+}
+
+.mermaid g[id*="flowchart-"] * {
+    pointer-events: inherit;
+}
+
 /* Clickable node hover effects */
 .clickable-node {
     cursor: pointer !important;
@@ -590,4 +599,101 @@ header {
     font-size: 10px;
     color: var(--text-muted);
     margin-left: 8px;
+}
+
+/* Flow Selector */
+.flow-selector {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 16px;
+    padding: 12px 16px;
+    background: var(--bg-tertiary);
+    border-radius: 8px;
+    border: 1px solid var(--border-color);
+}
+
+.flow-selector label {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    white-space: nowrap;
+}
+
+.flow-selector select {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    padding: 8px 12px;
+    font-size: 13px;
+    color: var(--text-primary);
+    cursor: pointer;
+    min-width: 280px;
+}
+
+.flow-selector select:hover {
+    border-color: var(--color-service);
+}
+
+.flow-selector select:focus {
+    outline: none;
+    border-color: var(--color-service);
+    box-shadow: 0 0 0 2px rgba(63, 185, 80, 0.2);
+}
+
+/* Dimmed state for inactive nodes/edges */
+.node-dimmed {
+    opacity: 0.15 !important;
+    transition: opacity 0.3s ease;
+}
+
+.edge-dimmed {
+    opacity: 0.1 !important;
+    transition: opacity 0.3s ease;
+}
+
+/* Active state (highlighted) */
+.node-active {
+    opacity: 1 !important;
+    transition: opacity 0.3s ease;
+}
+
+.node-active rect,
+.node-active polygon,
+.node-active circle,
+.node-active ellipse {
+    filter: drop-shadow(0 0 6px currentColor);
+}
+
+/* Active edge (in selected flow) - handle both container and direct path elements */
+.edge-active path,
+path.edge-active {
+    stroke: var(--color-service) !important;
+    stroke-width: 2px !important;
+    opacity: 1 !important;
+}
+
+.edge-active polygon,
+polygon.edge-active,
+.edge-active marker,
+marker.edge-active {
+    fill: var(--color-service) !important;
+    stroke: var(--color-service) !important;
+}
+
+/* Hover edge highlight (blue) - handle both container and direct path elements */
+.edge-hover path,
+path.edge-hover {
+    stroke: #58a6ff !important;
+    stroke-width: 3px !important;
+    filter: drop-shadow(0 0 4px #58a6ff);
+    transition: all 0.15s ease;
+}
+
+.edge-hover polygon,
+polygon.edge-hover,
+.edge-hover marker,
+marker.edge-hover {
+    fill: #58a6ff !important;
+    stroke: #58a6ff !important;
 }

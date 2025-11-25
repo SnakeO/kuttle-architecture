@@ -24,6 +24,183 @@ function goUp() {
 }
 
 // ============================================================
+// Flow Selector - Interactive flow highlighting
+// ============================================================
+
+function extractNodeId(elementId) {
+    // Extract nodeId from Mermaid's generated ID like "flowchart-makeCtrl-123"
+    const match = elementId.match(/flowchart-(\w+)-\d+/);
+    return match ? match[1] : elementId;
+}
+
+// Cache the working edge selector to avoid repeated discovery
+let cachedEdgeSelector = null;
+
+function getEdgeElements(container, logDiscovery = false) {
+    // Try multiple selectors for different Mermaid versions
+    const selectors = [
+        '.edgePath',           // Older Mermaid
+        '.edge',               // Some versions
+        '.flowchart-link',     // Newer versions
+        'g.edgePaths > g',     // Container children
+        'path.flowchart-link', // Direct path elements
+        '.edgeLabel',          // Edge labels (might help find edge container)
+    ];
+
+    // If we have a cached selector, try it first
+    if (cachedEdgeSelector) {
+        const elements = container.querySelectorAll(cachedEdgeSelector);
+        if (elements.length > 0) {
+            return elements;
+        }
+        // Cache invalid, reset
+        cachedEdgeSelector = null;
+    }
+
+    for (const selector of selectors) {
+        const elements = container.querySelectorAll(selector);
+        if (elements.length > 0) {
+            cachedEdgeSelector = selector;
+            if (logDiscovery) {
+                console.log('Found edges with selector:', selector, 'count:', elements.length);
+            }
+            return elements;
+        }
+    }
+
+    // Debug: log all g elements and path elements to discover the pattern
+    if (logDiscovery) {
+        console.log('No edges found with known selectors. Debugging SVG structure...');
+        console.log('All g classes:', [...container.querySelectorAll('g')].map(g => g.className?.baseVal || g.id).filter(Boolean).slice(0, 30));
+        console.log('All path parents:', [...container.querySelectorAll('path')].map(p => p.parentElement?.className?.baseVal).filter(Boolean).slice(0, 30));
+    }
+
+    return [];
+}
+
+function applyFlowHighlight(flows, selectedFlow, allEdgesData) {
+    const container = document.getElementById('mermaid-diagram');
+    const flow = flows[selectedFlow];
+
+    if (!flow) return;
+
+    // Get all edge elements using helper
+    const edgeElements = getEdgeElements(container);
+
+    if (selectedFlow === 'all' || flow.nodes.includes('*')) {
+        // Remove all dimming and highlighting
+        container.querySelectorAll('.node-dimmed, .edge-dimmed, .edge-active').forEach(el => {
+            el.classList.remove('node-dimmed', 'edge-dimmed', 'edge-active');
+        });
+        container.querySelectorAll('.node-active').forEach(el => {
+            el.classList.remove('node-active');
+        });
+        return;
+    }
+
+    // Get all node elements
+    const allNodes = container.querySelectorAll('g[id*="flowchart-"]');
+
+    // Apply dimming to nodes
+    allNodes.forEach(node => {
+        const nodeId = extractNodeId(node.id);
+        if (flow.nodes.includes(nodeId)) {
+            node.classList.remove('node-dimmed');
+            node.classList.add('node-active');
+        } else {
+            node.classList.add('node-dimmed');
+            node.classList.remove('node-active');
+        }
+    });
+
+    // Apply highlighting to edges
+    // Mermaid renders edges in order, so edgeElements[i] corresponds to allEdgesData[i]
+    edgeElements.forEach((edge, index) => {
+        if (allEdgesData && index < allEdgesData.length) {
+            const edgeDef = allEdgesData[index];
+            const edgeKey = `${edgeDef.from}->${edgeDef.to}`;
+
+            if (flow.edges.includes(edgeKey)) {
+                edge.classList.remove('edge-dimmed');
+                edge.classList.add('edge-active');
+            } else {
+                edge.classList.add('edge-dimmed');
+                edge.classList.remove('edge-active');
+            }
+        } else {
+            // No edge data, just dim it
+            edge.classList.add('edge-dimmed');
+        }
+    });
+}
+
+function setupNodeHoverHighlight(allEdgesData) {
+    const container = document.getElementById('mermaid-diagram');
+    const allNodes = container.querySelectorAll('g[id*="flowchart-"]');
+
+    console.log('Setting up hover for', allNodes.length, 'nodes with', allEdgesData?.length || 0, 'edge definitions');
+
+    // Debug: Log edge elements found using helper (with discovery logging)
+    const initialEdgeElements = getEdgeElements(container, true);
+    console.log('Found', initialEdgeElements.length, 'edge elements in DOM');
+
+    allNodes.forEach(node => {
+        const nodeId = extractNodeId(node.id);
+
+        node.addEventListener('mouseenter', () => {
+            // Query edges fresh each time using helper
+            const edgeElements = getEdgeElements(container);
+
+            let matchCount = 0;
+            edgeElements.forEach((edge, index) => {
+                if (allEdgesData && index < allEdgesData.length) {
+                    const edgeDef = allEdgesData[index];
+                    if (edgeDef.from === nodeId || edgeDef.to === nodeId) {
+                        edge.classList.add('edge-hover');
+                        matchCount++;
+                    }
+                }
+            });
+            if (matchCount > 0) {
+                console.log('Highlighted', matchCount, 'edges for node:', nodeId);
+            }
+        });
+
+        node.addEventListener('mouseleave', () => {
+            const edgeElements = getEdgeElements(container);
+            edgeElements.forEach(edge => {
+                edge.classList.remove('edge-hover');
+            });
+        });
+    });
+}
+
+function renderFlowSelector(config) {
+    const selectorContainer = document.getElementById('flow-selector');
+    const dropdown = document.getElementById('flow-dropdown');
+
+    if (config.flows && Object.keys(config.flows).length > 0) {
+        // Populate dropdown
+        dropdown.innerHTML = Object.entries(config.flows)
+            .map(([key, flow]) => `<option value="${key}">${flow.label}</option>`)
+            .join('');
+
+        // Show selector
+        selectorContainer.style.display = 'flex';
+
+        // Set up hover highlighting
+        if (config.allEdges) {
+            setupNodeHoverHighlight(config.allEdges);
+        }
+
+        // Add change handler
+        dropdown.onchange = () => applyFlowHighlight(config.flows, dropdown.value, config.allEdges || []);
+    } else {
+        selectorContainer.style.display = 'none';
+    }
+}
+
+// ============================================================
 // Rendering
 // ============================================================
 
@@ -160,6 +337,9 @@ async function renderView() {
                 );
             }
         });
+
+        // Render flow selector if this view has flows defined
+        renderFlowSelector(config);
     } catch (e) {
         console.error('Mermaid render error:', e);
         container.innerHTML = `<pre style="color: var(--color-api)">Error rendering diagram: ${e.message}</pre>`;

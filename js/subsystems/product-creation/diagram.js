@@ -2,6 +2,76 @@
 // Product Creation Subsystem - Diagram Generator
 // ============================================================
 
+// Define flows with their active nodes and edges for interactive highlighting
+export const flows = {
+    'all': {
+        label: 'All Components',
+        nodes: ['*'],
+        edges: ['*']
+    },
+    'create-product': {
+        label: 'Create Product from Description',
+        nodes: ['makeCtrl', 'makeProdSvc', 'finishProdJob', 'genDescJob', 'producedProd', 'assetGenSvc', 'openai', 's3'],
+        edges: [
+            'makeCtrl->makeProdSvc',
+            'makeProdSvc->assetGenSvc',
+            'makeProdSvc->finishProdJob',
+            'makeProdSvc->genDescJob',
+            'makeProdSvc->producedProd',
+            'assetGenSvc->openai',
+            'assetGenSvc->s3'
+        ]
+    },
+    'build-variant': {
+        label: 'Build Variant (Async)',
+        nodes: ['makeBuildSvc', 'assetGenSvc', 'finishBuildJob', 'builtVariant', 'builtBase', 'mockup', 'printful', 's3'],
+        edges: [
+            'makeBuildSvc->assetGenSvc',
+            'makeBuildSvc->finishBuildJob',
+            'makeBuildSvc->builtVariant',
+            'makeBuildSvc->builtBase',
+            'makeBuildSvc->mockup',
+            'assetGenSvc->printful',
+            'assetGenSvc->s3'
+        ]
+    },
+    'generate-description': {
+        label: 'Generate Nickname & Description',
+        nodes: ['genDescJob', 'assetGenSvc', 'openai', 'producedProd'],
+        edges: [
+            'genDescJob->assetGenSvc',
+            'assetGenSvc->openai'
+        ]
+    },
+    'product-release': {
+        label: 'Product Release',
+        nodes: ['prodCtrl', 'prodProdSvc', 'producedProd'],
+        edges: [
+            'prodCtrl->prodProdSvc'
+        ]
+    }
+};
+
+// Define ALL edges in the diagram (in order they appear) for hover highlighting
+// This must match the order of edges in generateDiagram()
+export const allEdges = [
+    { from: 'makeCtrl', to: 'makeProdSvc' },
+    { from: 'prodCtrl', to: 'prodProdSvc' },
+    { from: 'makeProdSvc', to: 'makeBuildSvc' },
+    { from: 'makeProdSvc', to: 'assetGenSvc' },
+    { from: 'makeProdSvc', to: 'finishProdJob' },
+    { from: 'makeProdSvc', to: 'genDescJob' },
+    { from: 'makeBuildSvc', to: 'assetGenSvc' },
+    { from: 'makeBuildSvc', to: 'finishBuildJob' },
+    { from: 'makeProdSvc', to: 'producedProd' },
+    { from: 'makeBuildSvc', to: 'builtVariant' },
+    { from: 'makeBuildSvc', to: 'builtBase' },
+    { from: 'makeBuildSvc', to: 'mockup' },
+    { from: 'assetGenSvc', to: 'openai' },
+    { from: 'assetGenSvc', to: 'printful' },
+    { from: 'assetGenSvc', to: 's3' }
+];
+
 export function generateDiagram() {
     return `graph TB
     subgraph "Controllers"

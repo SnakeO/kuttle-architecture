@@ -657,6 +657,20 @@ header {
     transition: opacity 0.3s ease;
 }
 
+/* Hide edge labels for dimmed/inactive edges */
+.label-dimmed,
+.label-dimmed span,
+.label-dimmed text {
+    opacity: 0 !important;
+}
+
+/* Show edge labels for active edges */
+.label-active,
+.label-active span,
+.label-active text {
+    opacity: 1 !important;
+}
+
 /* Active state (highlighted) */
 .node-active {
     opacity: 1 !important;
@@ -684,6 +698,15 @@ polygon.edge-active,
 marker.edge-active {
     fill: var(--color-service) !important;
     stroke: var(--color-service) !important;
+}
+
+/* Ensure edge labels are fully visible for active edges */
+.edge-active .edgeLabel,
+.edge-active text,
+.edge-active .edgeLabel span {
+    opacity: 1 !important;
+    fill: var(--text-primary) !important;
+    color: var(--text-primary) !important;
 }
 
 /* Hover edge highlight (blue) - handle both container and direct path elements */

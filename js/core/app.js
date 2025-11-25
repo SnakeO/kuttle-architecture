@@ -103,10 +103,13 @@ function applyFlowHighlight(flows, selectedFlow) {
 
     if (!flow) return;
 
+    // Get all edge labels (separate from edge paths in Mermaid SVG structure)
+    const allEdgeLabels = container.querySelectorAll('.edgeLabel');
+
     if (selectedFlow === 'all' || flow.nodes.includes('*')) {
         // Remove all dimming and highlighting
-        container.querySelectorAll('.node-dimmed, .edge-dimmed, .edge-active').forEach(el => {
-            el.classList.remove('node-dimmed', 'edge-dimmed', 'edge-active');
+        container.querySelectorAll('.node-dimmed, .edge-dimmed, .edge-active, .label-dimmed, .label-active').forEach(el => {
+            el.classList.remove('node-dimmed', 'edge-dimmed', 'edge-active', 'label-dimmed', 'label-active');
         });
         container.querySelectorAll('.node-active').forEach(el => {
             el.classList.remove('node-active');
@@ -131,6 +134,7 @@ function applyFlowHighlight(flows, selectedFlow) {
 
     // Apply highlighting to edges using auto-detected edge data
     const parsedEdges = parseEdgesFromSvg(container);
+
     parsedEdges.forEach(edge => {
         const edgeKey = `${edge.from}->${edge.to}`;
 
@@ -151,6 +155,27 @@ function applyFlowHighlight(flows, selectedFlow) {
             el.classList.add('edge-dimmed');
         }
     });
+
+    // Handle edge labels using index-based matching
+    // Mermaid creates 2 label elements per edge (background + text), so labels = 2x edges
+    const edgePathArray = Array.from(edgeElements);
+    const labelArray = Array.from(allEdgeLabels);
+
+    // Apply status to labels - each edge corresponds to 2 consecutive labels
+    labelArray.forEach((label, labelIndex) => {
+        // Edge index is label index divided by 2 (integer division)
+        const edgeIndex = Math.floor(labelIndex / 2);
+        const correspondingEdge = edgePathArray[edgeIndex];
+        const isActive = correspondingEdge && correspondingEdge.classList.contains('edge-active');
+
+        if (isActive) {
+            label.classList.remove('label-dimmed');
+            label.classList.add('label-active');
+        } else {
+            label.classList.add('label-dimmed');
+            label.classList.remove('label-active');
+        }
+    });
 }
 
 function setupNodeHoverHighlight() {
@@ -159,8 +184,6 @@ function setupNodeHoverHighlight() {
 
     // Auto-detect edges from SVG structure
     const parsedEdges = parseEdgesFromSvg(container);
-
-    console.log('Setting up hover for', allNodes.length, 'nodes with', parsedEdges.length, 'auto-detected edges');
 
     allNodes.forEach(node => {
         const nodeId = extractNodeId(node.id);
@@ -320,10 +343,7 @@ async function renderView() {
             let nodeEl = null;
             for (const selector of selectors) {
                 nodeEl = container.querySelector(selector);
-                if (nodeEl) {
-                    console.log(`Found node ${nodeId} with selector: ${selector}, element id: ${nodeEl.id}`);
-                    break;
-                }
+                if (nodeEl) break;
             }
 
             if (nodeEl) {
@@ -333,12 +353,6 @@ async function renderView() {
                     e.stopPropagation();
                     window.navigateTo(targetView);
                 });
-            } else {
-                console.warn(`Could not find SVG element for node: ${nodeId}`);
-                // Debug: log all g elements to help identify the pattern
-                console.log('Available g elements:',
-                    [...container.querySelectorAll('g[id]')].map(el => el.id).filter(id => id.includes('flowchart'))
-                );
             }
         });
 

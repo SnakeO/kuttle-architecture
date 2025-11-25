@@ -12,6 +12,11 @@ import './levels/c2-containers/index.js';
 
 // Import subsystems (add new imports here)
 // These register themselves in the registry
+
+// Frontend
+import './subsystems/frontend-ui/index.js';
+
+// Backend subsystems
 import './subsystems/shopping-checkout/index.js';
 import './subsystems/user-management/index.js';
 import './subsystems/product-creation/index.js';

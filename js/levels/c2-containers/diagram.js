@@ -4,6 +4,10 @@
 
 export function generateDiagram() {
     return `graph TB
+    subgraph "Client Layer"
+        frontend["<b>Web Frontend</b><br/><small>Nuxt 3 / Vue 3</small><br/><small>SPA on Cloudflare</small>"]
+    end
+
     subgraph "MugmeBro API System"
         api["<b>Web API</b><br/><small>Laravel / Sanctum</small><br/><small>RESTful API</small>"]
 
@@ -22,6 +26,8 @@ export function generateDiagram() {
         end
     end
 
+    frontend -->|"REST API"| api
+    frontend -->|"WebSocket"| pusher
     api -->|"reads/writes"| mysql
     api -->|"caches"| redis
     api -->|"stores files"| s3
@@ -31,11 +37,13 @@ export function generateDiagram() {
     queue -->|"locks"| redis
 
     classDef container fill:#3fb950,stroke:#238636,color:#fff
+    classDef frontend fill:#06b6d4,stroke:#0891b2,color:#fff
     classDef database fill:#bc8cff,stroke:#8957e5,color:#fff
     classDef queueStyle fill:#f0883e,stroke:#d47616,color:#fff
     classDef external fill:#8b949e,stroke:#6e7681,color:#fff
 
     class api container
+    class frontend frontend
     class mysql,redis,s3 database
     class queue queueStyle
     class pusher external`;

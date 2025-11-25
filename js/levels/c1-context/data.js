@@ -6,6 +6,7 @@ export const data = {
     nodes: [
         { id: 'customer', name: 'Customer', type: 'person', description: 'End user who creates custom products and makes purchases' },
         { id: 'admin', name: 'Administrator', type: 'person', description: 'System administrator managing products and orders' },
+        { id: 'frontend', name: 'Web Frontend', type: 'frontend', description: 'Single-page application for customers and admins', technology: 'Nuxt 3 / Vue 3' },
         { id: 'mugmebro-api', name: 'MugmeBro API', type: 'system', description: 'AI-powered custom product creation and e-commerce platform', technology: 'Laravel 10 / PHP 8.2' },
         { id: 'stripe', name: 'Stripe', type: 'external', description: 'Payment processing platform', technology: 'Stripe API' },
         { id: 'printful', name: 'Printful', type: 'external', description: 'Print-on-demand fulfillment service', technology: 'Printful API' },
@@ -16,8 +17,10 @@ export const data = {
         { id: 'mailerlite', name: 'MailerLite', type: 'external', description: 'Email marketing and newsletters', technology: 'MailerLite API' }
     ],
     relationships: [
-        { from: 'customer', to: 'mugmebro-api', label: 'Creates products, shops, checks out' },
-        { from: 'admin', to: 'mugmebro-api', label: 'Manages system' },
+        { from: 'customer', to: 'frontend', label: 'Uses web application' },
+        { from: 'admin', to: 'frontend', label: 'Uses web application' },
+        { from: 'frontend', to: 'mugmebro-api', label: 'REST API calls' },
+        { from: 'frontend', to: 'pusher', label: 'WebSocket events' },
         { from: 'mugmebro-api', to: 'stripe', label: 'Processes payments' },
         { from: 'mugmebro-api', to: 'printful', label: 'Fulfills orders' },
         { from: 'mugmebro-api', to: 'openai', label: 'Generates AI content' },

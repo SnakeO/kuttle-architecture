@@ -108,7 +108,7 @@ export function generateDiagram() {
 
     %% Pipeline flow
     makeProdSvc -->|"creates variants"| makeBuildSvc
-    producedProd -.->|"released"| prodCtrl
+    producedProd -->|"released"| prodCtrl
 
     %% Shared service connections
     makeProdSvc -->|"generates images"| assetGenSvc

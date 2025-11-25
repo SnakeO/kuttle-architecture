@@ -9,7 +9,11 @@ export function generateDiagram() {
         admin(("<b>Admin</b>"))
     end
 
-    subgraph "MugmeBro System"
+    subgraph "Client Applications"
+        frontend["<b>Web Frontend</b><br/><small>Nuxt 3 / Vue 3</small><br/><small>SPA</small>"]
+    end
+
+    subgraph "Backend System"
         api["<b>MugmeBro API</b><br/><small>Laravel 10 / PHP 8.2</small><br/><small>E-commerce Platform</small>"]
     end
 
@@ -23,8 +27,10 @@ export function generateDiagram() {
         mailerlite["<b>MailerLite</b><br/><small>Email</small>"]
     end
 
-    customer -->|"shops, creates"| api
-    admin -->|"manages"| api
+    customer -->|"uses"| frontend
+    admin -->|"uses"| frontend
+    frontend -->|"REST API"| api
+    frontend -->|"WebSocket"| pusher
     api -->|"charges"| stripe
     api -->|"fulfills"| printful
     api -->|"generates"| openai
@@ -35,9 +41,11 @@ export function generateDiagram() {
 
     classDef person fill:#56d4dd,stroke:#3ba8b0,color:#000
     classDef system fill:#f778ba,stroke:#d45d94,color:#000
+    classDef frontend fill:#06b6d4,stroke:#0891b2,color:#fff
     classDef external fill:#8b949e,stroke:#6e7681,color:#fff
 
     class customer,admin person
     class api system
+    class frontend frontend
     class stripe,printful,openai,cloudinary,algolia,pusher,mailerlite external`;
 }

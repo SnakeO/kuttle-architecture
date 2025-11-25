@@ -11,6 +11,10 @@ export function generateDiagram() {
     // IMPORTANT: Don't use direction LR inside subgraphs
 
     return `graph TB
+    subgraph "Client Layer"
+        frontendUI["<b>Frontend UI</b><br/><small>Nuxt 3 / Vue 3</small>"]
+    end
+
     subgraph "Customer Journey"
         userMgmt["<b>User Management</b><br/><small>Auth & Profiles</small>"]
         shopping["<b>Shopping & Checkout</b><br/><small>Cart & Payments</small>"]
@@ -29,6 +33,13 @@ export function generateDiagram() {
         emailNotif["<b>Email</b><br/><small>Notifications</small>"]
     end
 
+    %% Frontend connects to backend subsystems
+    frontendUI -->|"auth"| userMgmt
+    frontendUI -->|"shop"| shopping
+    frontendUI -->|"build"| productCreate
+    frontendUI -->|"search"| searchDisc
+    frontendUI -->|"real-time"| broadcast
+
     %% Customer Journey Flow
     userMgmt -->|"authenticates"| shopping
     shopping -->|"creates"| orders
@@ -40,15 +51,17 @@ export function generateDiagram() {
 
     %% Cross-domain Interactions
     orders -->|"notifies"| emailNotif
-    productCreate -.->|"broadcasts"| broadcast
-    orders -.->|"broadcasts"| broadcast
+    productCreate -->|"broadcasts"| broadcast
+    orders -->|"broadcasts"| broadcast
 
     %% Infrastructure supports all
-    asyncJobs -.->|"processes"| productCreate
-    asyncJobs -.->|"processes"| orders
-    asyncJobs -.->|"processes"| imageProc
+    asyncJobs -->|"processes"| productCreate
+    asyncJobs -->|"processes"| orders
+    asyncJobs -->|"processes"| imageProc
 
     classDef service fill:#3fb950,stroke:#238636,color:#fff
+    classDef frontend fill:#06b6d4,stroke:#0891b2,color:#fff
 
-    class userMgmt,shopping,orders,productCreate,imageProc,searchDisc,asyncJobs,broadcast,emailNotif service`;
+    class userMgmt,shopping,orders,productCreate,imageProc,searchDisc,asyncJobs,broadcast,emailNotif service
+    class frontendUI frontend`;
 }

@@ -64,7 +64,7 @@ export function generateDiagram() {
     classDef service fill:#3fb950,stroke:#238636,color:#fff
     classDef external fill:#8b949e,stroke:#6e7681,color:#fff
     classDef observer fill:#f0883e,stroke:#d18616,color:#000
-    classDef event fill:#a371f7,stroke:#8957e5,color:#fff
+    classDef event fill:#f0883e,stroke:#d47616,color:#fff
 
     class broadcastModel,producedProduct model
     class dispatchSvc service

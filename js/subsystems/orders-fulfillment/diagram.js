@@ -98,7 +98,7 @@ export function generateDiagram() {
     classDef service fill:#3fb950,stroke:#238636,color:#fff
     classDef model fill:#79c0ff,stroke:#58a6ff,color:#000
     classDef external fill:#8b949e,stroke:#6e7681,color:#fff
-    classDef queue fill:#a371f7,stroke:#8957e5,color:#fff
+    classDef queue fill:#f0883e,stroke:#d47616,color:#fff
     classDef observer fill:#f0883e,stroke:#d18616,color:#000
 
     class orderCtrl,cartOrderCtrl,stripeCtrl controller

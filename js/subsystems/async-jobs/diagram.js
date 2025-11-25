@@ -111,8 +111,8 @@ export function generateDiagram() {
     auditOrders -->|"alerts"| slack
     auditProducts -->|"alerts"| slack
 
-    classDef queue fill:#a371f7,stroke:#8957e5,color:#fff
-    classDef database fill:#79c0ff,stroke:#58a6ff,color:#000
+    classDef queue fill:#f0883e,stroke:#d47616,color:#fff
+    classDef database fill:#bc8cff,stroke:#8957e5,color:#fff
     classDef external fill:#8b949e,stroke:#6e7681,color:#fff
     classDef service fill:#3fb950,stroke:#238636,color:#fff
     classDef model fill:#79c0ff,stroke:#58a6ff,color:#000

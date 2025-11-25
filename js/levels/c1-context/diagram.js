@@ -34,7 +34,7 @@ export function generateDiagram() {
     api -->|"sends emails"| mailerlite
 
     classDef person fill:#56d4dd,stroke:#3ba8b0,color:#000
-    classDef system fill:#3fb950,stroke:#238636,color:#fff
+    classDef system fill:#f778ba,stroke:#d45d94,color:#000
     classDef external fill:#8b949e,stroke:#6e7681,color:#fff
 
     class customer,admin person

@@ -6,7 +6,9 @@ export const state = {
     currentView: 'system-context',
     navigationStack: [],
     selectedNode: null,
-    layoutDirection: 'TB',  // TB (top-bottom) or LR (left-right)
+    layoutDirections: {
+        'async-jobs': 'LR'  // Default async-jobs to horizontal
+    },
     zoomLevel: 1  // 1 = 100%, 0.5 = 50%, 2 = 200%
 };
 

@@ -236,7 +236,8 @@ function setupLayoutToggle() {
     buttons.forEach(btn => {
         btn.addEventListener('click', () => {
             const direction = btn.dataset.direction;
-            state.layoutDirection = direction;
+            // Save per-view layout direction
+            state.layoutDirections[state.currentView] = direction;
 
             // Update active state
             buttons.forEach(b => b.classList.remove('active'));
@@ -245,6 +246,20 @@ function setupLayoutToggle() {
             // Re-render diagram with new direction
             renderView();
         });
+    });
+}
+
+function syncLayoutToggleState() {
+    const buttons = document.querySelectorAll('#layout-toggle .layout-btn');
+    const defaultDirection = state.currentView === 'async-jobs' ? 'LR' : 'TB';
+    const currentDirection = state.layoutDirections[state.currentView] || defaultDirection;
+
+    buttons.forEach(btn => {
+        if (btn.dataset.direction === currentDirection) {
+            btn.classList.add('active');
+        } else {
+            btn.classList.remove('active');
+        }
     });
 }
 
@@ -376,8 +391,9 @@ async function renderView() {
     let diagramCode = config.generator();
     const container = document.getElementById('mermaid-diagram');
 
-    // Apply layout direction from state
-    const direction = state.layoutDirection || 'TB';
+    // Apply per-view layout direction from state
+    const defaultDirection = state.currentView === 'async-jobs' ? 'LR' : 'TB';
+    const direction = state.layoutDirections[state.currentView] || defaultDirection;
     diagramCode = diagramCode.replace(/^graph\s+(TB|TD|LR|RL|BT)/m, `graph ${direction}`);
 
     try {
@@ -423,6 +439,9 @@ async function renderView() {
         state.zoomLevel = 1;
         container.style.transform = 'scale(1)';
         document.getElementById('zoom-level').textContent = '100%';
+
+        // Sync layout toggle buttons with current view's direction
+        syncLayoutToggleState();
     } catch (e) {
         console.error('Mermaid render error:', e);
         container.innerHTML = `<pre style="color: var(--color-api)">Error rendering diagram: ${e.message}</pre>`;

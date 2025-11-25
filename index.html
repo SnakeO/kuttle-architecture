@@ -83,6 +83,22 @@
                     <select id="flow-dropdown">
                         <option value="all">All Components</option>
                     </select>
+                    <div class="layout-toggle" id="layout-toggle">
+                        <button class="layout-btn active" data-direction="TB" title="Vertical layout (top to bottom)">
+                            <svg viewBox="0 0 16 16" fill="currentColor">
+                                <rect x="4" y="1" width="8" height="3" rx="1"/>
+                                <rect x="4" y="6.5" width="8" height="3" rx="1"/>
+                                <rect x="4" y="12" width="8" height="3" rx="1"/>
+                            </svg>
+                        </button>
+                        <button class="layout-btn" data-direction="LR" title="Horizontal layout (left to right)">
+                            <svg viewBox="0 0 16 16" fill="currentColor">
+                                <rect x="1" y="4" width="3" height="8" rx="1"/>
+                                <rect x="6.5" y="4" width="3" height="8" rx="1"/>
+                                <rect x="12" y="4" width="3" height="8" rx="1"/>
+                            </svg>
+                        </button>
+                    </div>
                 </div>
                 <div class="mermaid" id="mermaid-diagram"></div>
             </div>

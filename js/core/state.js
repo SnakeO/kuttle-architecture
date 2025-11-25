@@ -5,7 +5,8 @@
 export const state = {
     currentView: 'system-context',
     navigationStack: [],
-    selectedNode: null
+    selectedNode: null,
+    layoutDirection: 'TB'  // TB (top-bottom) or LR (left-right)
 };
 
 /**

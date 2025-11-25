@@ -227,6 +227,27 @@ function renderFlowSelector(config) {
     }
 }
 
+function setupLayoutToggle() {
+    const container = document.getElementById('layout-toggle');
+    if (!container) return;
+
+    const buttons = container.querySelectorAll('.layout-btn');
+
+    buttons.forEach(btn => {
+        btn.addEventListener('click', () => {
+            const direction = btn.dataset.direction;
+            state.layoutDirection = direction;
+
+            // Update active state
+            buttons.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+
+            // Re-render diagram with new direction
+            renderView();
+        });
+    });
+}
+
 // ============================================================
 // Rendering
 // ============================================================
@@ -320,8 +341,12 @@ async function renderView() {
     renderKeyInsights(config);
 
     // Generate and render main diagram
-    const diagramCode = config.generator();
+    let diagramCode = config.generator();
     const container = document.getElementById('mermaid-diagram');
+
+    // Apply layout direction from state
+    const direction = state.layoutDirection || 'TB';
+    diagramCode = diagramCode.replace(/^graph\s+(TB|TD|LR|RL|BT)/m, `graph ${direction}`);
 
     try {
         const { svg } = await mermaid.render('mermaid-svg-' + Date.now(), diagramCode);
@@ -569,6 +594,9 @@ export function initApp() {
         },
         securityLevel: 'loose'
     });
+
+    // Setup layout toggle
+    setupLayoutToggle();
 
     // Initial render
     window.navigateTo('system-context');

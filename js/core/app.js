@@ -82,7 +82,7 @@ function parseEdgesFromSvg(container) {
     const edgeElements = getEdgeElements(container);
     const edges = [];
 
-    edgeElements.forEach(edge => {
+    edgeElements.forEach((edge) => {
         // Try to parse edge ID patterns
         // Mermaid uses patterns like: L-nodeA-nodeB-0 or L_nodeA_nodeB_0
         const id = edge.id || '';
@@ -522,10 +522,10 @@ function updateNavTree() {
         'Product Creation',
         'Orders & Fulfillment',
         'Image Processing',
-        'Search',
-        'Email',
+        'Search & Discovery',
+        'Email & Notifications',
         'Broadcasting',
-        'Jobs'
+        'Async Jobs'
     ].filter(name => !subsystems.some(s => s.name === name));
 
     const placeholderItems = placeholderSubsystems.map(name => `

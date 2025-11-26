@@ -17,7 +17,8 @@ registerView('system-context', {
     data
 });
 
-// Register clickable nodes - clicking api drills into containers
+// Register clickable nodes - clicking drills into detailed views
 registerClickableNodes('system-context', {
-    'api': 'containers'
+    'api': 'containers',
+    'frontend': 'frontend-ui'
 });

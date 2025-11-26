@@ -39,13 +39,13 @@ function generateDiagram() {
         authApi["<b>authApi</b>"]
     end
 
-    profileVue --> updatePassword
-    profileVue --> updatePersonalInfo
+    profileVue -->|"renders"| updatePassword
+    profileVue -->|"renders"| updatePersonalInfo
 
-    updatePassword --> useUser
-    updatePersonalInfo --> useUser
+    updatePassword -->|"change pwd"| useUser
+    updatePersonalInfo -->|"update profile"| useUser
 
-    useUser --> authApi
+    useUser -->|"auth ops"| authApi
 
     classDef page fill:#06b6d4,stroke:#0891b2,color:#fff
     classDef component fill:#10b981,stroke:#059669,color:#fff

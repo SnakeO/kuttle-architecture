@@ -51,20 +51,20 @@ function generateDiagram() {
         productApi["<b>productApi</b>"]
     end
 
-    listingVue --> productSearch
-    listingVue --> productFilters
-    listingVue --> productGrid
-    listingVue --> builderBtn
-    productGrid --> productTile
-    productGrid --> pagination
+    listingVue -->|"renders"| productSearch
+    listingVue -->|"renders"| productFilters
+    listingVue -->|"renders"| productGrid
+    listingVue -->|"renders"| builderBtn
+    productGrid -->|"child"| productTile
+    productGrid -->|"child"| pagination
 
-    productSearch --> useSearch
-    productFilters --> useFilters
-    productGrid --> usePages
+    productSearch -->|"query"| useSearch
+    productFilters -->|"filters"| useFilters
+    productGrid -->|"pagination"| usePages
 
-    useSearch --> productApi
-    useFilters --> productApi
-    usePages --> productApi
+    useSearch -->|"search"| productApi
+    useFilters -->|"filter"| productApi
+    usePages -->|"fetch"| productApi
 
     classDef page fill:#06b6d4,stroke:#0891b2,color:#fff
     classDef component fill:#10b981,stroke:#059669,color:#fff
@@ -87,6 +87,83 @@ registerView('page-product-listing', {
         'useProductPages manages pagination state and caches results',
         'ProductGrid renders ProductTile components for each product',
         'ShowBuilderBtn links to the product builder for custom creations'
+    ],
+    sequences: [
+        {
+            title: 'Search Products',
+            description: 'User searches for products by keyword',
+            diagram: `sequenceDiagram
+    participant U as User
+    participant PS as ProductSearch
+    participant S as useProductSearch
+    participant A as productApi
+    participant API as MugmeBro API
+
+    U->>PS: Enter search query
+    PS->>PS: Debounce input
+    PS->>S: setQuery(term)
+    S->>A: GET /products?search={term}
+    A->>API: Search products
+    API-->>A: Filtered results
+    A-->>S: Store products
+    S-->>PS: Trigger grid refresh
+    PS-->>U: Display search results`
+        },
+        {
+            title: 'Apply Filters',
+            description: 'User applies filters to narrow product selection',
+            diagram: `sequenceDiagram
+    participant U as User
+    participant PF as ProductFilters
+    participant S as useProductFilters
+    participant A as productApi
+    participant API as MugmeBro API
+
+    U->>PF: Select filter options
+    PF->>S: setFilters(filters)
+    S->>A: GET /products?filters={...}
+    A->>API: Query with filters
+    API-->>A: Filtered products
+    A-->>S: Store results
+    S-->>PF: Update URL params
+    PF-->>U: Display filtered grid`
+        },
+        {
+            title: 'Paginate Results',
+            description: 'User navigates through product pages',
+            diagram: `sequenceDiagram
+    participant U as User
+    participant PG as Pagination
+    participant G as ProductGrid
+    participant S as useProductPages
+    participant A as productApi
+    participant API as MugmeBro API
+
+    U->>PG: Click page number
+    PG->>S: setPage(n)
+    alt Page cached
+        S-->>G: Return cached data
+    else Page not cached
+        S->>A: GET /products?page={n}
+        A->>API: Fetch page
+        API-->>A: Paginated results
+        A-->>S: Cache & store
+    end
+    S-->>G: Update grid
+    G-->>U: Display new page`
+        },
+        {
+            title: 'View Product Detail',
+            description: 'User clicks a product to view details',
+            diagram: `sequenceDiagram
+    participant U as User
+    participant PT as ProductTile
+    participant R as Router
+
+    U->>PT: Click product card
+    PT->>R: navigateTo(/view/leggings/:slug)
+    R-->>U: Load Product Detail page`
+        }
     ],
     generator: generateDiagram,
     data

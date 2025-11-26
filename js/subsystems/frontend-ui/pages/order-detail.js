@@ -48,15 +48,15 @@ function generateDiagram() {
         pusher["<b>Pusher WebSocket</b><br/><small>Status Updates</small>"]
     end
 
-    orderDetailVue --> orderTimeline
-    orderDetailVue --> orderSummary
-    orderDetailVue --> productList
+    orderDetailVue -->|"renders"| orderTimeline
+    orderDetailVue -->|"renders"| orderSummary
+    orderDetailVue -->|"renders"| productList
 
-    orderTimeline --> useOrder
-    orderSummary --> useOrder
-    productList --> useOrder
+    orderTimeline -->|"status"| useOrder
+    orderSummary -->|"totals"| useOrder
+    productList -->|"items"| useOrder
 
-    useOrder --> orderApi
+    useOrder -->|"fetch order"| orderApi
     useOrder -->|"listen"| pusher
 
     classDef page fill:#14b8a6,stroke:#0d9488,color:#fff

@@ -54,16 +54,16 @@ function generateDiagram() {
         pusher["<b>Pusher WebSocket</b><br/><small>Generation Updates</small>"]
     end
 
-    builderVue --> productBuilder
-    productBuilder --> skinPicker
-    productBuilder --> wordTag
-    productBuilder --> countdown
-    productBuilder --> userPicker
+    builderVue -->|"renders"| productBuilder
+    productBuilder -->|"child"| skinPicker
+    productBuilder -->|"child"| wordTag
+    productBuilder -->|"child"| countdown
+    productBuilder -->|"child"| userPicker
 
-    productBuilder --> useBuilder
-    productBuilder --> useLogo
+    productBuilder -->|"manages state"| useBuilder
+    productBuilder -->|"logo data"| useLogo
 
-    useBuilder --> buildApi
+    useBuilder -->|"build()"| buildApi
     useBuilder -->|"listen"| pusher
 
     classDef page fill:#06b6d4,stroke:#0891b2,color:#fff

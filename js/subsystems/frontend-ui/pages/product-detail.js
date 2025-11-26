@@ -49,17 +49,17 @@ function generateDiagram() {
         cartApi["<b>cartApi</b>"]
     end
 
-    detailVue --> productDetails
-    detailVue --> productGallery
-    productDetails --> sizeGuide
-    productDetails --> infoHeading
-    productDetails --> shareBtn
+    detailVue -->|"renders"| productDetails
+    detailVue -->|"renders"| productGallery
+    productDetails -->|"child"| sizeGuide
+    productDetails -->|"child"| infoHeading
+    productDetails -->|"child"| shareBtn
 
     productDetails -->|"add to cart"| useCart
-    detailVue --> useUser
+    detailVue -->|"auth check"| useUser
 
-    useCart --> cartApi
-    detailVue --> productApi
+    useCart -->|"cart ops"| cartApi
+    detailVue -->|"fetch product"| productApi
 
     classDef page fill:#14b8a6,stroke:#0d9488,color:#fff
     classDef component fill:#10b981,stroke:#059669,color:#fff

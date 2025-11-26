@@ -41,13 +41,13 @@ function generateDiagram() {
         orderApi["<b>orderApi</b>"]
     end
 
-    ordersVue --> ordersList
-    ordersVue --> pagination
+    ordersVue -->|"renders"| ordersList
+    ordersVue -->|"renders"| pagination
 
-    ordersList --> useOrder
-    ordersVue --> useUser
+    ordersList -->|"order data"| useOrder
+    ordersVue -->|"auth check"| useUser
 
-    useOrder --> orderApi
+    useOrder -->|"fetch orders"| orderApi
 
     classDef page fill:#06b6d4,stroke:#0891b2,color:#fff
     classDef component fill:#10b981,stroke:#059669,color:#fff

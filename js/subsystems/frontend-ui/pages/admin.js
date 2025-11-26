@@ -47,16 +47,16 @@ function generateDiagram() {
         productApi["<b>productApi</b>"]
     end
 
-    releasedVue --> productGrid
-    unreleasedVue --> productGrid
-    productGrid --> productTile
-    productTile --> sellBtn
-    productTile --> deleteBtn
+    releasedVue -->|"renders"| productGrid
+    unreleasedVue -->|"renders"| productGrid
+    productGrid -->|"child"| productTile
+    productTile -->|"action"| sellBtn
+    productTile -->|"action"| deleteBtn
 
-    releasedVue --> useUser
-    unreleasedVue --> useUser
-    sellBtn --> productApi
-    deleteBtn --> productApi
+    releasedVue -->|"auth check"| useUser
+    unreleasedVue -->|"auth check"| useUser
+    sellBtn -->|"release"| productApi
+    deleteBtn -->|"delete"| productApi
 
     classDef page fill:#f97316,stroke:#ea580c,color:#fff
     classDef component fill:#10b981,stroke:#059669,color:#fff
@@ -80,6 +80,73 @@ registerView('page-admin', {
         'SellProductBtn releases pending products to public',
         'DeleteProductBtn removes products from the system',
         'Requires admin role (checked via useUser store)'
+    ],
+    sequences: [
+        {
+            title: 'Load Admin Products',
+            description: 'Admin navigates to product management page',
+            diagram: `sequenceDiagram
+    participant A as Admin
+    participant P as Admin Page
+    participant S as useUser
+    participant API as MugmeBro API
+
+    A->>P: Navigate to /admin/released
+    P->>S: checkRole('admin')
+    alt Has admin role
+        S-->>P: Authorized
+        P->>API: GET /admin/products
+        API-->>P: Product list
+        P-->>A: Display ProductGrid
+    else Not admin
+        S-->>P: Unauthorized
+        P-->>A: Redirect to home
+    end`
+        },
+        {
+            title: 'Release Product',
+            description: 'Admin releases a pending product to the public store',
+            diagram: `sequenceDiagram
+    participant A as Admin
+    participant PT as ProductTile
+    participant SB as SellProductBtn
+    participant API as productApi
+    participant BE as MugmeBro API
+
+    A->>PT: View unreleased product
+    A->>SB: Click "Release"
+    SB->>SB: Confirm dialog
+    A->>SB: Confirm release
+    SB->>API: POST /admin/products/:id/release
+    API->>BE: Update product status
+    BE-->>API: Success
+    API-->>SB: Product released
+    SB-->>PT: Update UI
+    PT-->>A: Show "Released" badge
+
+    Note over A,BE: Product now visible in public store`
+        },
+        {
+            title: 'Delete Product',
+            description: 'Admin removes a product from the system',
+            diagram: `sequenceDiagram
+    participant A as Admin
+    participant PT as ProductTile
+    participant DB as DeleteProductBtn
+    participant API as productApi
+    participant BE as MugmeBro API
+
+    A->>PT: View product
+    A->>DB: Click "Delete"
+    DB->>DB: Confirm dialog
+    A->>DB: Confirm deletion
+    DB->>API: DELETE /admin/products/:id
+    API->>BE: Soft delete product
+    BE-->>API: Success
+    API-->>DB: Product deleted
+    DB-->>PT: Remove from grid
+    PT-->>A: Show success toast`
+        }
     ],
     generator: generateDiagram,
     data

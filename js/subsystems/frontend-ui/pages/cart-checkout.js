@@ -55,20 +55,20 @@ function generateDiagram() {
         stripe["<b>Stripe Checkout</b><br/><small>Payment</small>"]
     end
 
-    cartVue --> cartItem
-    cartVue --> cartSummary
-    cartVue --> couponEntry
-    cartVue --> shippingInfo
-    cartVue --> shippingRates
+    cartVue -->|"renders"| cartItem
+    cartVue -->|"renders"| cartSummary
+    cartVue -->|"renders"| couponEntry
+    cartVue -->|"renders"| shippingInfo
+    cartVue -->|"renders"| shippingRates
 
-    cartItem --> useCart
-    cartSummary --> useCart
-    couponEntry --> useCart
-    shippingInfo --> useCart
-    shippingInfo --> useUser
-    shippingRates --> useCart
+    cartItem -->|"update qty"| useCart
+    cartSummary -->|"totals"| useCart
+    couponEntry -->|"apply code"| useCart
+    shippingInfo -->|"address"| useCart
+    shippingInfo -->|"user data"| useUser
+    shippingRates -->|"select rate"| useCart
 
-    useCart --> cartApi
+    useCart -->|"cart ops"| cartApi
     cartApi -->|"checkout"| stripe
 
     classDef page fill:#06b6d4,stroke:#0891b2,color:#fff

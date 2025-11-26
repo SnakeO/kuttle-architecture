@@ -4,7 +4,7 @@
 // ============================================================
 
 import { registerView, registerClickableNodes, getSubsystems } from '../../core/registry.js';
-import { generateDiagram } from './diagram.js';
+import { generateDiagram, flows } from './diagram.js';
 import { config } from './config.js';
 
 // Register the Web API Components overview view
@@ -14,6 +14,7 @@ registerView('web-api-components', {
     title: config.title,
     description: config.description,
     keyInsights: config.keyInsights,
+    flows: flows,
     generator: generateDiagram
 });
 

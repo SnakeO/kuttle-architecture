@@ -5,6 +5,35 @@
 
 import { getSubsystems } from '../../core/registry.js';
 
+// Define flows with their active nodes and edges for interactive highlighting
+export const flows = {
+    'all': {
+        label: 'All Components',
+        nodes: ['*'],
+        edges: ['*']
+    },
+    'customer-journey': {
+        label: 'Customer Journey',
+        nodes: ['frontendUI', 'userMgmt', 'shopping', 'orders', 'emailNotif'],
+        edges: ['frontendUI->userMgmt', 'frontendUI->shopping', 'userMgmt->shopping', 'shopping->orders', 'orders->emailNotif']
+    },
+    'product-pipeline': {
+        label: 'Product Pipeline',
+        nodes: ['frontendUI', 'productCreate', 'imageProc', 'searchDisc', 'shopping', 'asyncJobs'],
+        edges: ['frontendUI->productCreate', 'productCreate->imageProc', 'productCreate->searchDisc', 'productCreate->shopping', 'asyncJobs->productCreate', 'asyncJobs->imageProc']
+    },
+    'realtime': {
+        label: 'Real-time Updates',
+        nodes: ['frontendUI', 'broadcast', 'productCreate', 'orders'],
+        edges: ['frontendUI->broadcast', 'productCreate->broadcast', 'orders->broadcast']
+    },
+    'search': {
+        label: 'Search Flow',
+        nodes: ['frontendUI', 'searchDisc', 'productCreate'],
+        edges: ['frontendUI->searchDisc', 'productCreate->searchDisc']
+    }
+};
+
 export function generateDiagram() {
     // IMPORTANT: Node IDs must NOT have hyphens (Mermaid breaks them)
     // IMPORTANT: Use simple subgraph "Label" syntax (not subgraph id["Label"])

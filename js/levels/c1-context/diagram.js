@@ -39,7 +39,7 @@ export function generateDiagram() {
     api -->|"broadcasts"| pusher
     api -->|"sends emails"| mailerlite
 
-    classDef person fill:#56d4dd,stroke:#3ba8b0,color:#000
+    classDef person fill:#fff,stroke:#333,color:#000
     classDef system fill:#f778ba,stroke:#d45d94,color:#000
     classDef frontend fill:#06b6d4,stroke:#0891b2,color:#fff
     classDef external fill:#8b949e,stroke:#6e7681,color:#fff

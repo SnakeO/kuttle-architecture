@@ -25,7 +25,6 @@ if (appConfig.showCodeLevel) {
     await import('./code/stores/useCart.js');
     await import('./code/stores/useBuilder.js');
     await import('./code/stores/useUser.js');
-    await import('./code/services/apiService.js');
     await import('./code/api/cartApi.js');
     await import('./code/api/buildApi.js');
 }

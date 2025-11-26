@@ -5,6 +5,19 @@
 import { registerView, registerClickableNodes } from '../../../core/registry.js';
 import { appConfig } from '../../../config.js';
 
+export const flows = {
+    'all': {
+        label: 'All Components',
+        nodes: ['*'],
+        edges: ['*']
+    },
+    'auth-flow': {
+        label: 'Auth Flow',
+        nodes: ['updatePassword', 'updatePersonalInfo', 'useUser', 'authApi'],
+        edges: ['updatePassword->useUser', 'updatePersonalInfo->useUser', 'useUser->authApi']
+    }
+};
+
 const data = {
     pageName: 'Profile Page',
     filePath: 'pages/profile/index.vue',
@@ -69,6 +82,7 @@ registerView('page-profile', {
         'All changes persist through useUser store to authApi',
         'Requires authentication to access'
     ],
+    flows: flows,
     sequences: [
         {
             title: 'Update Personal Info',

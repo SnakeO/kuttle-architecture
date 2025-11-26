@@ -5,6 +5,29 @@
 import { registerView, registerClickableNodes } from '../../../core/registry.js';
 import { appConfig } from '../../../config.js';
 
+export const flows = {
+    'all': {
+        label: 'All Components',
+        nodes: ['*'],
+        edges: ['*']
+    },
+    'cart-flow': {
+        label: 'Cart Operations',
+        nodes: ['cartItem', 'cartSummary', 'couponEntry', 'useCart', 'cartApi'],
+        edges: ['cartItem->useCart', 'cartSummary->useCart', 'couponEntry->useCart', 'useCart->cartApi']
+    },
+    'shipping-flow': {
+        label: 'Shipping Flow',
+        nodes: ['shippingInfo', 'shippingRates', 'useCart', 'useUser', 'cartApi'],
+        edges: ['shippingInfo->useCart', 'shippingInfo->useUser', 'shippingRates->useCart', 'useCart->cartApi']
+    },
+    'checkout-flow': {
+        label: 'Checkout Flow',
+        nodes: ['cartVue', 'useCart', 'cartApi', 'stripe'],
+        edges: ['useCart->cartApi', 'cartApi->stripe']
+    }
+};
+
 const data = {
     pageName: 'Cart & Checkout',
     filePath: 'src/components/checkout/cart/Cart.vue',
@@ -96,6 +119,7 @@ registerView('page-cart-checkout', {
         'ShippingInfo collects address, ShippingRates shows options',
         'Checkout redirects to Stripe hosted checkout page'
     ],
+    flows: flows,
     sequences: [
         {
             title: 'Update Cart Item',

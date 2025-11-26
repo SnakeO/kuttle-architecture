@@ -5,6 +5,29 @@
 import { registerView, registerClickableNodes } from '../../../core/registry.js';
 import { appConfig } from '../../../config.js';
 
+export const flows = {
+    'all': {
+        label: 'All Components',
+        nodes: ['*'],
+        edges: ['*']
+    },
+    'search-flow': {
+        label: 'Search Flow',
+        nodes: ['productSearch', 'useSearch', 'productApi'],
+        edges: ['productSearch->useSearch', 'useSearch->productApi']
+    },
+    'filter-flow': {
+        label: 'Filter Flow',
+        nodes: ['productFilters', 'useFilters', 'productApi'],
+        edges: ['productFilters->useFilters', 'useFilters->productApi']
+    },
+    'pagination-flow': {
+        label: 'Pagination Flow',
+        nodes: ['productGrid', 'pagination', 'usePages', 'productApi'],
+        edges: ['productGrid->pagination', 'productGrid->usePages', 'usePages->productApi']
+    }
+};
+
 const data = {
     pageName: 'Product Listing Page',
     filePath: 'pages/view/leggings/index.vue',
@@ -88,6 +111,7 @@ registerView('page-product-listing', {
         'ProductGrid renders ProductTile components for each product',
         'ShowBuilderBtn links to the product builder for custom creations'
     ],
+    flows: flows,
     sequences: [
         {
             title: 'Search Products',

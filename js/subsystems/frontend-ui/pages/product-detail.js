@@ -5,6 +5,19 @@
 import { registerView, registerClickableNodes } from '../../../core/registry.js';
 import { appConfig } from '../../../config.js';
 
+export const flows = {
+    'all': {
+        label: 'All Components',
+        nodes: ['*'],
+        edges: ['*']
+    },
+    'cart-flow': {
+        label: 'Add to Cart Flow',
+        nodes: ['productDetails', 'sizeGuide', 'useCart', 'cartApi'],
+        edges: ['productDetails->sizeGuide', 'productDetails->useCart', 'useCart->cartApi']
+    }
+};
+
 const data = {
     pageName: 'Product Detail Page',
     filePath: 'pages/view/leggings/[slug].vue',
@@ -83,6 +96,7 @@ registerView('page-product-detail', {
         'SizeGuide helps users choose correct sizing',
         'Add to cart triggers useCart store which calls cartApi'
     ],
+    flows: flows,
     sequences: [
         {
             title: 'Load Product',

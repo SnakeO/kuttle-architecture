@@ -5,6 +5,19 @@
 import { registerView, registerClickableNodes } from '../../../core/registry.js';
 import { appConfig } from '../../../config.js';
 
+export const flows = {
+    'all': {
+        label: 'All Components',
+        nodes: ['*'],
+        edges: ['*']
+    },
+    'realtime-flow': {
+        label: 'Real-time Updates',
+        nodes: ['useOrder', 'pusher', 'orderTimeline'],
+        edges: ['useOrder->pusher']
+    }
+};
+
 const data = {
     pageName: 'Order Detail Page',
     filePath: 'pages/orders/[order_hash].vue',
@@ -83,6 +96,7 @@ registerView('page-order-detail', {
         'Real-time updates via Pusher for status changes',
         'Displays shipping info, payment details, and ordered items'
     ],
+    flows: flows,
     sequences: [
         {
             title: 'Load Order Details',

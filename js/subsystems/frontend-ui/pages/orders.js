@@ -5,6 +5,14 @@
 import { registerView, registerClickableNodes } from '../../../core/registry.js';
 import { appConfig } from '../../../config.js';
 
+export const flows = {
+    'all': {
+        label: 'All Components',
+        nodes: ['*'],
+        edges: ['*']
+    }
+};
+
 const data = {
     pageName: 'Orders Listing Page',
     filePath: 'pages/orders/index.vue',
@@ -71,6 +79,7 @@ registerView('page-orders', {
         'Requires authentication (useUser)',
         'Click an order to view detailed order information'
     ],
+    flows: flows,
     sequences: [
         {
             title: 'Load Orders',

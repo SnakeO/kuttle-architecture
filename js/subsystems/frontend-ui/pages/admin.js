@@ -5,6 +5,24 @@
 import { registerView, registerClickableNodes } from '../../../core/registry.js';
 import { appConfig } from '../../../config.js';
 
+export const flows = {
+    'all': {
+        label: 'All Components',
+        nodes: ['*'],
+        edges: ['*']
+    },
+    'admin-actions': {
+        label: 'Admin Actions',
+        nodes: ['sellBtn', 'deleteBtn', 'productApi'],
+        edges: ['sellBtn->productApi', 'deleteBtn->productApi']
+    },
+    'auth-flow': {
+        label: 'Auth Check',
+        nodes: ['releasedVue', 'unreleasedVue', 'useUser'],
+        edges: ['releasedVue->useUser', 'unreleasedVue->useUser']
+    }
+};
+
 const data = {
     pageName: 'Admin Pages',
     files: [
@@ -81,6 +99,7 @@ registerView('page-admin', {
         'DeleteProductBtn removes products from the system',
         'Requires admin role (checked via useUser store)'
     ],
+    flows: flows,
     sequences: [
         {
             title: 'Load Admin Products',

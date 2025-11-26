@@ -5,15 +5,38 @@
 import { registerView, registerClickableNodes } from '../../../core/registry.js';
 import { appConfig } from '../../../config.js';
 
+export const flows = {
+    'all': {
+        label: 'All Components',
+        nodes: ['*'],
+        edges: ['*']
+    },
+    'generation-flow': {
+        label: 'Generation Flow',
+        nodes: ['productBuilder', 'wordTag', 'useBuilder', 'buildApi'],
+        edges: ['productBuilder->useBuilder', 'useBuilder->buildApi']
+    },
+    'realtime-flow': {
+        label: 'Real-time Updates',
+        nodes: ['useBuilder', 'pusher', 'countdown'],
+        edges: ['useBuilder->pusher']
+    },
+    'product-selection': {
+        label: 'Product Selection',
+        nodes: ['userPicker', 'productGallery', 'useBuilder'],
+        edges: ['userPicker->useBuilder', 'userPicker->productGallery']
+    }
+};
+
 const data = {
     pageName: 'Product Builder Page',
     filePath: 'pages/view/leggings/builder/index.vue',
     components: [
         { id: 'product-builder', name: 'ProductBuilder', description: 'Main builder interface', filePath: 'src/components/product/build/ProductBuilder.vue' },
-        { id: 'skin-picker', name: 'SkinPicker', description: 'Skin tone selection', filePath: 'src/components/product/build/skin-picker/SkinPicker.vue' },
         { id: 'word-tag', name: 'WordTag', description: 'Tag selection chips', filePath: 'src/components/ui/word-tag/WordTag.vue' },
         { id: 'countdown-timer', name: 'CountdownTimer', description: 'Generation countdown', filePath: 'src/components/product/build/countdown/CountdownTimer.vue' },
-        { id: 'user-product-picker', name: 'UserProductPickerGrid', description: 'User\'s products', filePath: 'src/components/product/build/user-product-picker/UserProductPickerGrid.vue' }
+        { id: 'user-product-picker', name: 'UserProductPickerGrid', description: 'User\'s products', filePath: 'src/components/product/build/user-product-picker/UserProductPickerGrid.vue' },
+        { id: 'product-gallery', name: 'ProductGallery', description: 'Shows mockups when product selected', filePath: 'src/components/product/ProductGallery.vue' }
     ],
     stores: [
         { id: 'use-builder', name: 'useBuilder', description: 'Builder state & generation' },
@@ -35,10 +58,10 @@ function generateDiagram() {
 
     subgraph components["Vue Components"]
         productBuilder["<b>ProductBuilder</b><br/><small>Main Interface</small>"]
-        skinPicker["<b>SkinPicker</b><br/><small>Skin Tone</small>"]
         wordTag["<b>WordTag</b><br/><small>Tag Chips</small>"]
         countdown["<b>CountdownTimer</b><br/><small>Generation Timer</small>"]
         userPicker["<b>UserProductPickerGrid</b><br/><small>User Products</small>"]
+        productGallery["<b>ProductGallery</b><br/><small>Product Mockups</small>"]
     end
 
     subgraph stores["Pinia Stores"]
@@ -55,10 +78,10 @@ function generateDiagram() {
     end
 
     builderVue -->|"renders"| productBuilder
-    productBuilder -->|"child"| skinPicker
     productBuilder -->|"child"| wordTag
     productBuilder -->|"child"| countdown
     productBuilder -->|"child"| userPicker
+    userPicker -->|"shows"| productGallery
 
     productBuilder -->|"manages state"| useBuilder
     productBuilder -->|"logo data"| useLogo
@@ -73,7 +96,7 @@ function generateDiagram() {
     classDef external fill:#8b949e,stroke:#6e7681,color:#fff
 
     class builderVue page
-    class productBuilder,skinPicker,wordTag,countdown,userPicker component
+    class productBuilder,wordTag,countdown,userPicker,productGallery component
     class useBuilder,useLogo store
     class buildApi api
     class pusher external`;
@@ -83,14 +106,16 @@ registerView('page-builder', {
     level: 3.5,
     parentId: 'frontend-ui',
     title: 'Product Builder Page',
-    description: 'AI-powered product creation interface with tag selection, skin picker, and real-time generation updates.',
+    description: 'AI-powered product creation interface with tag selection, product picker, and real-time generation updates.',
     keyInsights: [
         'ProductBuilder orchestrates the creation flow',
         'WordTag components allow users to select style tags',
-        'SkinPicker provides skin tone customization',
+        'UserProductPickerGrid shows user\'s previous products',
+        'ProductGallery displays mockups when a product is selected',
         'useBuilder store manages generation state via buildApi',
         'Pusher WebSocket delivers real-time generation progress'
     ],
+    flows: flows,
     sequences: [
         {
             title: 'Generate Product',
@@ -124,26 +149,12 @@ registerView('page-builder', {
     PB-->>U: Display generated product`
         },
         {
-            title: 'Select Skin Tone',
-            description: 'User customizes product with skin tone selection',
-            diagram: `sequenceDiagram
-    participant U as User
-    participant SP as SkinPicker
-    participant PB as ProductBuilder
-    participant S as useBuilder
-
-    U->>SP: Select skin tone
-    SP->>PB: emit skin-selected(skinId)
-    PB->>S: setSkinTone(skinId)
-    S-->>PB: Update preview
-    PB-->>U: Show updated mockup`
-        },
-        {
             title: 'View Previous Products',
             description: 'User views and selects from previously generated products',
             diagram: `sequenceDiagram
     participant U as User
     participant UPP as UserProductPickerGrid
+    participant PG as ProductGallery
     participant S as useBuilder
     participant A as buildApi
     participant API as MugmeBro API
@@ -158,7 +169,8 @@ registerView('page-builder', {
     U->>UPP: Select product
     UPP->>S: selectProduct(productId)
     S-->>UPP: Close picker
-    UPP-->>U: Show selected product`
+    UPP-->>PG: Show product mockups
+    PG-->>U: Display gallery carousel`
         }
     ],
     generator: generateDiagram,

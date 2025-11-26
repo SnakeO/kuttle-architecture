@@ -251,7 +251,8 @@ function setupLayoutToggle() {
 
 function syncLayoutToggleState() {
     const buttons = document.querySelectorAll('#layout-toggle .layout-btn');
-    const defaultDirection = state.currentView === 'async-jobs' ? 'LR' : 'TB';
+    const useHorizontal = state.currentView === 'async-jobs' || state.currentView === 'infrastructure' || state.currentView === 'frontend-ui';
+    const defaultDirection = useHorizontal ? 'LR' : 'TB';
     const currentDirection = state.layoutDirections[state.currentView] || defaultDirection;
 
     buttons.forEach(btn => {
@@ -372,6 +373,100 @@ async function renderSequences(config) {
     }
 }
 
+// ============================================================
+// Quick Reference - Dynamic Content
+// ============================================================
+const defaultQuickReference = `
+    <div class="legend-item">
+        <div class="legend-color" style="background: var(--color-person)"></div>
+        <span>Person/Actor</span>
+    </div>
+    <div class="legend-item">
+        <div class="legend-color" style="background: var(--color-system)"></div>
+        <span>System</span>
+    </div>
+    <div class="legend-item">
+        <div class="legend-color" style="background: var(--color-external)"></div>
+        <span>External</span>
+    </div>
+    <div class="legend-item">
+        <div class="legend-color" style="background: var(--color-frontend)"></div>
+        <span>Frontend</span>
+    </div>
+    <div class="legend-item">
+        <div class="legend-color" style="background: var(--color-controller)"></div>
+        <span>Controller</span>
+    </div>
+    <div class="legend-item">
+        <div class="legend-color" style="background: var(--color-service)"></div>
+        <span>Service</span>
+    </div>
+    <div class="legend-item">
+        <div class="legend-color" style="background: var(--color-database)"></div>
+        <span>Database</span>
+    </div>
+    <div class="legend-item">
+        <div class="legend-color" style="background: var(--color-queue)"></div>
+        <span>Queue/Async</span>
+    </div>
+    <div class="legend-item">
+        <div class="legend-color" style="background: var(--color-model)"></div>
+        <span>Model</span>
+    </div>
+`;
+
+const infrastructureQuickReference = `
+    <div class="legend-item">
+        <div class="legend-color" style="background: #ff9900"></div>
+        <span>Edge / Compute</span>
+    </div>
+    <div class="legend-item">
+        <div class="legend-color" style="background: #3b48cc"></div>
+        <span>Storage / Data</span>
+    </div>
+    <div class="legend-item">
+        <div class="legend-color" style="background: #ff4f8b"></div>
+        <span>Messaging</span>
+    </div>
+    <div class="legend-item">
+        <div class="legend-color" style="background: #8c4fff"></div>
+        <span>Network</span>
+    </div>
+    <div class="legend-item">
+        <div class="legend-color" style="background: #759c00"></div>
+        <span>Monitoring</span>
+    </div>
+    <div style="margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border-color);">
+        <div class="legend-item" style="font-weight: 600; margin-bottom: 8px;">
+            <span>AWS Services</span>
+        </div>
+        <div style="font-size: 11px; color: var(--text-secondary); line-height: 1.6;">
+            CloudFront CDN<br/>
+            API Gateway<br/>
+            Lambda (x3)<br/>
+            S3 Buckets<br/>
+            RDS + Proxy<br/>
+            ElastiCache Redis<br/>
+            SQS Queues<br/>
+            EventBridge<br/>
+            CloudWatch
+        </div>
+    </div>
+`;
+
+function updateQuickReference(viewId) {
+    const legendContainer = document.querySelector('.sidebar-section .legend');
+    const titleElement = document.querySelector('.sidebar-section:nth-child(2) .sidebar-title');
+
+    if (viewId === 'infrastructure') {
+        titleElement.textContent = 'AWS Resources';
+        legendContainer.innerHTML = infrastructureQuickReference;
+    } else {
+        titleElement.textContent = 'Quick Reference';
+        legendContainer.innerHTML = defaultQuickReference;
+    }
+}
+
 async function renderView() {
     const config = getView(state.currentView);
     if (!config) {
@@ -387,12 +482,16 @@ async function renderView() {
     // Render Key Insights
     renderKeyInsights(config);
 
+    // Update Quick Reference based on current view
+    updateQuickReference(state.currentView);
+
     // Generate and render main diagram
     let diagramCode = config.generator();
     const container = document.getElementById('mermaid-diagram');
 
     // Apply per-view layout direction from state
-    const defaultDirection = state.currentView === 'async-jobs' ? 'LR' : 'TB';
+    const useHorizontal = state.currentView === 'async-jobs' || state.currentView === 'infrastructure' || state.currentView === 'frontend-ui';
+    const defaultDirection = useHorizontal ? 'LR' : 'TB';
     const direction = state.layoutDirections[state.currentView] || defaultDirection;
     diagramCode = diagramCode.replace(/^graph\s+(TB|TD|LR|RL|BT)/m, `graph ${direction}`);
 
@@ -569,11 +668,8 @@ function updateNavTree() {
         'User Management',
         'Product Creation',
         'Orders & Fulfillment',
-        'Image Processing',
         'Search & Discovery',
         'Email & Notifications',
-        'Broadcasting',
-        'Async Jobs'
     ].filter(name => !subsystems.some(s => s.name === name));
 
     const placeholderItems = placeholderSubsystems.map(name => `
@@ -629,6 +725,12 @@ function updateNavTree() {
                     </ul>
                 </li>
             </ul>
+        </li>
+        <li class="nav-item ${state.currentView === 'infrastructure' ? 'expanded' : ''}">
+            <a class="nav-link ${state.currentView === 'infrastructure' ? 'active' : ''}" onclick="window.navigateTo('infrastructure')">
+                <span class="icon c2"></span>
+                <span>Infrastructure</span>
+            </a>
         </li>
     `;
 }

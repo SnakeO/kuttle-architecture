@@ -5,6 +5,14 @@
 import { registerView, registerClickableNodes } from '../../../core/registry.js';
 import { appConfig } from '../../../config.js';
 
+export const flows = {
+    'all': {
+        label: 'All Components',
+        nodes: ['*'],
+        edges: ['*']
+    }
+};
+
 const data = {
     pageName: 'Home Page',
     filePath: 'pages/index.vue',
@@ -84,6 +92,7 @@ registerView('page-home', {
         'Banner component controlled by useBanner store',
         'Products fetched via productApi with useProductSearch/useProductFilters'
     ],
+    flows: flows,
     generator: generateDiagram,
     data
 });
